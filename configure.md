@@ -32,6 +32,6 @@ additional_plugins = {
 ```
 
 You can add plugins with syntax of [packer.nvim](https://github.com/wbthomason/packer.nvim#quickstart) the only difference is
-here in CodeArt you should not put `use` for adding plugin. For more example you can see `user_settings.lua` file.
+here in CodeArt you should not put `use` for adding plugin. For more example you can see [user_settings.lua](https://github.com/artart222/CodeArt/blob/main/lua/user_settings.lua#L90-L121) file.
 
 :construction: Under construction :building_construction:
