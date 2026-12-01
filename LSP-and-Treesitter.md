@@ -1,6 +1,6 @@
-<!-- Synced from CodeArt docs/ — edit files under docs/ in the main repo, then run scripts/sync-wiki.sh -->
+<!-- Generated from docs/lsp-treesitter.md in https://github.com/artart222/CodeArt by scripts/wiki/build_wiki.py. Edit that file; changes made here are overwritten. -->
 
-# LSP and Treesitter
+# LSP, formatting and Treesitter
 
 ## LSP
 
@@ -22,6 +22,42 @@ M.config.lsp = function()
   -- vim.lsp.enable("lua_ls")
 end
 ```
+
+The LSP key maps (`<leader>l…` and Neovim's own `K`, `grn`, `gra`, ...) are listed on the [Key maps](Key-maps#lsp) page. `:checkhealth vim.lsp` (`<leader>li`) shows which servers are attached.
+
+## Formatting
+
+[conform.nvim](https://github.com/stevearc/conform.nvim) formats the buffer. `<leader>r` formats on demand (conform with LSP fallback, or the language server alone if conform is disabled). CodeArt's defaults turn on format-on-save with LSP fallback; formatters themselves are opt-in:
+
+```lua
+M.config.conform = {
+  format_on_save = {
+    timeout_ms = 500,
+    lsp_fallback = true,
+  },
+  formatters_by_ft = {
+    lua = { "stylua" },
+    python = { "black" },
+  },
+}
+```
+
+Install formatters with `:Mason` or your OS package manager. To format only with `<leader>r`, set `format_on_save = false` in `config.conform`.
+
+## Linting
+
+[nvim-lint](https://github.com/mfussenegger/nvim-lint) runs linters when you open a buffer, save it, or leave insert mode. No linters are set up by default:
+
+```lua
+M.config.lint = {
+  linters_by_ft = {
+    python = { "flake8" },
+    sh = { "shellcheck" },
+  },
+}
+```
+
+Lint results show up as diagnostics, like the language server's.
 
 ## Treesitter
 

@@ -1,4 +1,4 @@
-<!-- Synced from CodeArt docs/ — edit files under docs/ in the main repo, then run scripts/sync-wiki.sh -->
+<!-- Generated from docs/configuration.md in https://github.com/artart222/CodeArt by scripts/wiki/build_wiki.py. Edit that file; changes made here are overwritten. -->
 
 # Configuration
 
@@ -65,7 +65,7 @@ Any other value, or `"snacks"` with `disable_plugins.snacks = true`, shows a war
 
 ### Conform (format)
 
-Shipped example enables format-on-save with LSP fallback. Formatters stay opt-in:
+The defaults enable format-on-save with LSP fallback. Formatters stay opt-in:
 
 ```lua
 M.config.conform = {
@@ -105,7 +105,7 @@ M.config.treesitter = {
 }
 ```
 
-Or use `:TSInstall <language>` — see [LSP and Treesitter](LSP-and-Treesitter).
+Or use `:TSInstall <language>` — see [LSP, formatting and Treesitter](LSP-and-Treesitter).
 
 ### LSP
 

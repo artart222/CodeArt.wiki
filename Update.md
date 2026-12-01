@@ -1,4 +1,4 @@
-<!-- Synced from CodeArt docs/ — edit files under docs/ in the main repo, then run scripts/sync-wiki.sh -->
+<!-- Generated from docs/update.md in https://github.com/artart222/CodeArt by scripts/wiki/build_wiki.py. Edit that file; changes made here are overwritten. -->
 
 # Update
 

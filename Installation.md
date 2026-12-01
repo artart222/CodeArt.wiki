@@ -1,4 +1,4 @@
-<!-- Synced from CodeArt docs/ — edit files under docs/ in the main repo, then run scripts/sync-wiki.sh -->
+<!-- Generated from docs/installation.md in https://github.com/artart222/CodeArt by scripts/wiki/build_wiki.py. Edit that file; changes made here are overwritten. -->
 
 # Installation
 
@@ -38,7 +38,7 @@ powershell.exe -executionpolicy bypass -file $HOME\AppData\Local\nvim\installer\
 2. Run `:Lazy sync`
 3. Restart Neovim
 4. Run `:checkhealth codeart` to see if any external tool is missing
-5. Install language tools as needed — see [LSP and Treesitter](LSP-and-Treesitter)
+5. Install language tools as needed — see [LSP, formatting and Treesitter](LSP-and-Treesitter)
 
 If icons look wrong, set your terminal font to a Nerd Font (e.g. JetBrains Mono Nerd Font).
 

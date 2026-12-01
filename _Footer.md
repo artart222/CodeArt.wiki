@@ -1,0 +1,1 @@
+This wiki is generated from [`docs/`](https://github.com/artart222/CodeArt/tree/main/docs) at commit [`94dac84`](https://github.com/artart222/CodeArt/commit/94dac84); edit the files there, changes made here are overwritten. Also on the [docs website](https://artart222.github.io/CodeArt/) · [Report a problem](https://github.com/artart222/CodeArt/issues/new/choose)
