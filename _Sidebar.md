@@ -10,6 +10,8 @@
 
 - [Configuration](Configuration)
 - [Key maps](Key-maps)
+- [Language packs](Language-packs)
+- [Debugging](Debugging)
 - [LSP, formatting and Treesitter](LSP-and-Treesitter)
 - [Themes](Themes)
 - [Plugins](Plugins)
@@ -27,6 +29,8 @@
 - [به‌روزرسانی](fa-Update)
 - [پیکربندی](fa-Configuration)
 - [کلیدهای میانبر](fa-Key-maps)
+- [بسته‌های زبان](fa-Language-packs)
+- [دیباگ](fa-Debugging)
 
 **Links**
 

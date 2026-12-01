@@ -2,6 +2,10 @@
 
 # LSP, formatting and Treesitter
 
+> **Language packs**
+>
+> The quickest way to get a language working is a [language pack](Language-packs): `languages = { "python", "web", "lua" }` installs and sets up the servers, formatters, linters, parsers and debugger for you. This page covers setting things up by hand, on top of or instead of the packs.
+
 ## LSP
 
 Install a language server (Mason + mason-lspconfig):
@@ -27,7 +31,7 @@ The LSP key maps (`<leader>l…` and Neovim's own `K`, `grn`, `gra`, ...) are li
 
 ## Formatting
 
-[conform.nvim](https://github.com/stevearc/conform.nvim) formats the buffer. `<leader>r` formats on demand (conform with LSP fallback, or the language server alone if conform is disabled). CodeArt's defaults turn on format-on-save with LSP fallback; formatters themselves are opt-in:
+[conform.nvim](https://github.com/stevearc/conform.nvim) formats the buffer. `<leader>r` formats on demand (conform with LSP fallback, or the language server alone if conform is disabled). CodeArt's defaults turn on format-on-save with LSP fallback. Formatters come from your [language packs](Language-packs); add or replace them per filetype here:
 
 ```lua
 M.config.conform = {
@@ -46,7 +50,7 @@ Install formatters with `:Mason` or your OS package manager. To format only with
 
 ## Linting
 
-[nvim-lint](https://github.com/mfussenegger/nvim-lint) runs linters when you open a buffer, save it, or leave insert mode. No linters are set up by default:
+[nvim-lint](https://github.com/mfussenegger/nvim-lint) runs linters when you open a buffer, save it, or leave insert mode. Apart from the ones [language packs](Language-packs) add (markdownlint-cli2, hadolint), no linters are set up; add your own here:
 
 ```lua
 M.config.lint = {
