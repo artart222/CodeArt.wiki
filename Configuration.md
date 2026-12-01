@@ -2,7 +2,18 @@
 
 # Configuration
 
-Edit **`lua/user_settings.lua`**. Prefer that file so `:CodeArtUpdate` can still fast-forward the rest of the config.
+Edit **`codeart_settings.lua`** in the config root (next to `init.lua`, e.g. `~/.config/nvim/codeart_settings.lua`).
+
+- It is created from `user_settings.example.lua` on first start and is ignored by git, so `:CodeArtUpdate` never conflicts with it.
+- It is deep-merged over the built-in defaults in `lua/codeart/defaults.lua` (`vim.tbl_deep_extend("force", ...)`), so it only needs the values you change. A partial file is fine.
+- Nested tables (`disable_plugins`, `config.*`) merge key by key. Lists (`additional_plugins`, `extra_which_keys`) and functions (`config.lsp`, `config.other_configs`) replace the default.
+- Do not edit `lua/user_settings.lua` or `lua/codeart/defaults.lua`. The old `lua/user_settings.lua` stays in the repo unchanged until v3.0 only so `git pull` keeps working for people who edited it.
+
+### Coming from CodeArt 2.1 with an edited `lua/user_settings.lua`
+
+On the first start of 2.2, CodeArt notices the edits and asks whether to copy them into `codeart_settings.lua`. Until you answer, your old file keeps being used. If you say no, CodeArt starts from the example and does not ask again; run `:CodeArtMigrateSettings` any time to copy the edits later (an existing `codeart_settings.lua` is backed up first). After migrating, restore the tracked file with `git checkout -- lua/user_settings.lua`.
+
+The examples below use the same `M` table layout as `codeart_settings.lua`.
 
 ## Disable plugins
 
@@ -14,6 +25,16 @@ M.disable_plugins = {
   neo_tree = false,   -- enabled
 }
 ```
+
+`mkdir = true` turns off the built-in autocmd that creates missing parent directories when you save a file (e.g. `:w new/dir/file.lua`). It replaced mkdir.nvim in 2.3, with the same flag and behavior.
+
+`snacks = true` turns off snacks.nvim, which since 2.3 provides zen mode (`<leader>bz`) and buffer zoom (`<leader>bm`) in place of true-zen.nvim, and optional smooth scrolling in place of neoscroll.nvim. Zen is on by default; smooth scrolling is off (`disable_plugins.smooth_scroll = true`). `disable_plugins.truezen` is read as `disable_plugins.snacks`. `disable_plugins.neoscroll` is read as `disable_plugins.smooth_scroll`.
+
+`smooth_scroll = false` turns on snacks.nvim smooth scrolling. Options live under `config.snacks.scroll` (including `hide_cursor`, which is on by default and needs `termguicolors`).
+
+blink.cmp's signature help is on by default (it replaced lsp_signature.nvim in 2.3). `<leader>ls` still shows `vim.lsp.buf.signature_help()`. `<C-k>` toggles the floating signature in insert mode and takes over `i_CTRL-K` digraphs while blink is enabled. The end-of-line parameter hint is also on by default (`disable_plugins.signature_hint = true` turns it off). Options live under `config.blink.signature` and `config.signature_hint` (`prefix`, `inline`, `hl`). `disable_plugins.lsp_signature` is read as `disable_plugins.signature_hint`, and if it was `true` blink signature is also turned off.
+
+Split resizing is built in (it replaced vim-resize in 2.3). The default keys are `<C-Left>`, `<C-Right>`, `<C-Up>` and `<C-Down>` in normal and terminal mode, so `H`, `J`, `K` and `L` are stock Vim motions. On macOS, Ctrl+Left/Right switch Spaces by default; set `config.resize.keys = "shift_hjkl"` to restore the old Shift+h/j/k/l maps. `disable_plugins.resize = true` turns the maps off. `disable_plugins.vim_resize` is read as `disable_plugins.resize`. Options live under `config.resize` (`keys`, `step_h`, `step_v`).
 
 ## Plugin options (`M.config`)
 
@@ -86,6 +107,8 @@ end
 
 Optional themes load via Lazy `colorscheme = "..."` triggers (e.g. `:colorscheme tokyonight`).
 
+Bundled themes: `enfocado` (default), `tokyonight` (+ `-night`, `-storm`, `-moon`, `-day`), `nightfly`, `moonfly`, `nordic`, `onedark` and `catppuccin` (disabled by default). Since 2.3, `nordic` ([nordic.nvim](https://github.com/AlexvZyl/nordic.nvim)) replaces `nord`; `colorscheme nord` still works and loads `nordic` with a one-time notice, and `disable_plugins.nord` is read as `disable_plugins.nordic`.
+
 ## Extra plugins
 
 `M.additional_plugins` accepts Lazy.nvim specs (string or table):
@@ -110,3 +133,134 @@ wk_add({
   { "<leader>ff", ":Telescope find_files<CR>", desc = "Find File" },
 }, { mode = "n" }, M.extra_which_keys)
 ```
+
+## Reference
+
+All defaults live in `lua/codeart/defaults.lua`; `user_settings.example.lua` lists the same keys, commented out.
+
+### `M.disable_plugins`
+
+`true` turns a plugin or built-in feature off, `false` turns it on.
+
+| Flag | Default | What it controls |
+|------|---------|------------------|
+| `plenary` | `false` | plenary.nvim (library used by Telescope, neo-tree, todo-comments, ...) |
+| `tokyonight` | `false` | tokyonight.nvim theme |
+| `nightfly` | `false` | vim-nightfly-guicolors theme |
+| `moonfly` | `false` | vim-moonfly-colors theme |
+| `nordic` | `false` | nordic.nvim theme (replaced `nord` in 2.3) |
+| `onedark` | `false` | onedark.nvim theme |
+| `catppuccin` | **`true`** | catppuccin theme (off by default) |
+| `nvim_enfocado` | `false` | nvim-enfocado theme (the default colorscheme) |
+| `nvim_dap` | `false` | nvim-dap (debugging) |
+| `nvim_dap_ui` | `false` | nvim-dap-ui |
+| `mason_nvim_dap` | `false` | mason-nvim-dap.nvim |
+| `telescope_fzf_native` | `false` | telescope-fzf-native.nvim |
+| `telescope_find_directories` | `false` | telescope_find_directories (`<leader>fd`) |
+| `telescope` | `false` | telescope.nvim |
+| `scrollview` | `false` | nvim-scrollview (scrollbar) |
+| `smooth_scroll` | **`true`** | snacks.nvim smooth scrolling (off by default) |
+| `blink_cmp` | `false` | blink.cmp (completion and signature help) |
+| `luasnip` | `false` | LuaSnip |
+| `friendly_snippets` | `false` | friendly-snippets |
+| `nvim_web_devicons` | `false` | nvim-web-devicons |
+| `lualine` | `false` | lualine.nvim (status line) |
+| `nvim_bufferline` | `false` | bufferline.nvim |
+| `indent_blankline` | `false` | indent-blankline.nvim |
+| `better_escape` | **`true`** | better-escape.nvim (off by default) |
+| `snacks` | `false` | snacks.nvim: zen mode and zoom (also needed for smooth scrolling) |
+| `neo_tree` | `false` | neo-tree.nvim |
+| `treesitter` | `false` | nvim-treesitter |
+| `nvim_colorizer` | `false` | nvim-colorizer.lua |
+| `dashboard` | `false` | dashboard-nvim |
+| `nvim_lspconfig` | `false` | nvim-lspconfig |
+| `mason` | `false` | mason.nvim |
+| `mason_lspconfig` | `false` | mason-lspconfig.nvim |
+| `conform` | `false` | conform.nvim (formatting) |
+| `lint` | `false` | nvim-lint |
+| `lspsaga` | `false` | lspsaga.nvim (without it, the LSP maps use the built-in functions) |
+| `outline` | `false` | outline.nvim |
+| `trouble` | `false` | trouble.nvim |
+| `surround` | `false` | nvim-surround |
+| `signature_hint` | `false` | Built-in end-of-line hint for the active LSP parameter |
+| `toggleterm` | `false` | toggleterm.nvim |
+| `fugitive` | `false` | vim-fugitive |
+| `gitsigns` | `false` | gitsigns.nvim |
+| `autopairs` | `false` | nvim-autopairs |
+| `nvim_ts_autotag` | `false` | nvim-ts-autotag |
+| `todo_comments` | `false` | todo-comments.nvim |
+| `which_key` | `false` | which-key.nvim |
+| `mkdir` | `false` | Built-in: create missing parent directories on save |
+| `comment` | `false` | Built-in comment keymaps: `gco`, `gcO`, `gcA`, `gb`, `gbc`, `<leader>/` |
+| `ts_comments` | `false` | ts-comments.nvim |
+| `vim_matchup` | `false` | vim-matchup |
+| `resize` | `false` | Built-in edge-aware split resizing |
+
+Old flag names from before 2.3 (`nord`, `truezen`, `neoscroll`, `lsp_signature`, `vim_resize`, `ts_context_commentstring`) are still read and mapped onto the new ones with a one-time notice. See the [CHANGELOG](https://github.com/artart222/CodeArt/blob/main/CHANGELOG.md).
+
+### `M.config`
+
+Tables under `M.config.<key>` are deep-merged into that plugin's setup options, so use the plugin's own option names.
+
+| Key | Used by |
+|-----|---------|
+| `better_escape` | better-escape.nvim |
+| `blink` | blink.cmp (including `signature` for the floating signature window) |
+| `bufferline` | bufferline.nvim |
+| `catppuccin` | catppuccin |
+| `colorizer` | nvim-colorizer.lua |
+| `conform` | conform.nvim (ships with `format_on_save = { timeout_ms = 500, lsp_fallback = true }`) |
+| `dapui` | nvim-dap-ui |
+| `dashboard` | dashboard-nvim |
+| `gitsigns` | gitsigns.nvim |
+| `indent_blankline` | indent-blankline.nvim |
+| `lint` | nvim-lint (`linters_by_ft`, opt-in) |
+| `lspsaga` | lspsaga.nvim |
+| `lualine` | lualine.nvim |
+| `mason` | mason.nvim |
+| `mason_lspconfig` | mason-lspconfig.nvim (default `automatic_enable = true`) |
+| `mason_dap_config` | mason-nvim-dap.nvim |
+| `neo_tree` | neo-tree.nvim |
+| `nvim_ts_autotag` | nvim-ts-autotag |
+| `nvim_web_devicons` | nvim-web-devicons |
+| `onedark` | onedark.nvim |
+| `outline` | outline.nvim |
+| `scrollview` | nvim-scrollview |
+| `snacks` | snacks.nvim (`zen`, `scroll`; see below) |
+| `surround` | nvim-surround |
+| `telescope` | telescope.nvim |
+| `todo_comments` | todo-comments.nvim |
+| `toggleterm` | toggleterm.nvim |
+| `tokyonight` | tokyonight.nvim |
+| `treesitter` | `ensure_installed`: parsers to install on startup (opt-in) |
+| `trouble` | trouble.nvim |
+| `ts_comments` | ts-comments.nvim |
+| `vim_matchup` | vim-matchup |
+| `which_key` | which-key.nvim |
+| `user_lualine_style` | Status line separators: a preset number from `lua/plugins/lualine/lualine.lua`, or a `{ section, component }` pair of separator tables |
+
+These keys are CodeArt's own:
+
+| Key | Default | Meaning |
+|-----|---------|---------|
+| `lsp` | empty function | Runs during LSP setup; call `vim.lsp.config()` / `vim.lsp.enable()` here |
+| `other_configs` | `vim.cmd("colorscheme enfocado")` | Runs last, after everything else has loaded |
+| `signature_hint.enabled` | `true` | Show the end-of-line parameter hint |
+| `signature_hint.prefix` | `""` | Text shown before the parameter |
+| `signature_hint.inline` | `false` | Show the hint at the cursor instead of at the end of the line |
+| `signature_hint.hl` | `"LspSignatureActiveParameter"` | Highlight group for the hint |
+| `resize.keys` | `"ctrl_arrows"` | `"ctrl_arrows"` (`<C-Left/Right/Up/Down>`) or `"shift_hjkl"` (the pre-2.3 `H`/`J`/`K`/`L` maps) |
+| `resize.step_h` | `3` | Columns per horizontal resize |
+| `resize.step_v` | `1` | Lines per vertical resize |
+| `statusline_hide` | `dashboard`, `alpha`, `TelescopePrompt`, `TelescopeResults`, `lazy`, `lspinfo`, `mason`, `neo-tree`, `neo-tree-popup` | Filetypes whose windows hide the global statusline. Setting it replaces the whole list |
+| `cursorline_hide` | the same plus `toggleterm`, `dap-repl`, `dapui_console` | Filetypes whose windows hide the cursorline. Setting it replaces the whole list |
+| `snacks.scroll.hide_cursor` | `true` | Hide the cursor while a smooth-scroll animation runs (needs `termguicolors`) |
+| `snacks.scroll.animate_repeat` | `{ delay = 300, duration = { step = 5, total = 15 } }` | Shorter animation for held or repeated scroll keys |
+
+### Commands
+
+| Command | What it does |
+|---------|--------------|
+| `:CodeArtUpdate` | `git pull --ff-only` in the config folder, then `:Lazy sync` |
+| `:CodeArtMigrateSettings` | Copy edits from the legacy `lua/user_settings.lua` into `codeart_settings.lua` |
+| `:CodeArtTransparent` | Clear the background of the main highlight groups (transparent terminal background) |
