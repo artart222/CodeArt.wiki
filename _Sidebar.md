@@ -3,8 +3,9 @@
 **Getting started**
 
 - [Installation](Installation)
+- [Setup wizard](Setup-wizard)
 - [Update](Update)
-- [Migrating to 2.2 / 2.3](Migrating)
+- [Migrating to 2.2 – 2.5](Migrating)
 
 **Using CodeArt**
 
@@ -26,11 +27,13 @@
 
 - [خانه](fa-Home)
 - [نصب](fa-Installation)
+- [راه‌اندازی سریع](fa-Setup-wizard)
 - [به‌روزرسانی](fa-Update)
 - [پیکربندی](fa-Configuration)
 - [کلیدهای میانبر](fa-Key-maps)
 - [بسته‌های زبان](fa-Language-packs)
 - [دیباگ](fa-Debugging)
+- [عیب‌یابی](fa-Troubleshooting-and-FAQ)
 
 **Links**
 

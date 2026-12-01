@@ -32,9 +32,11 @@ NVIM_APPNAME=codeart nvim
 ## صفحه‌های بعدی
 
 - [نصب](fa-Installation): پیش‌نیازها، نصب و حذف
+- [راه‌اندازی سریع](fa-Setup-wizard): انتخاب زبان‌ها، تم و افزونه‌ها با `:CodeArtSetup`
 - [به‌روزرسانی](fa-Update)
 - [پیکربندی](fa-Configuration): فایل تنظیمات و گزینه‌های مهم
 - [کلیدهای میانبر](fa-Key-maps)
+- [عیب‌یابی](fa-Troubleshooting-and-FAQ): `:checkhealth codeart` و خطاهای رایج
 - مستندات کامل به انگلیسی: [artart222.github.io/CodeArt](https://artart222.github.io/CodeArt/)
 
 CodeArt به **Neovim 0.12 یا جدیدتر** نیاز دارد و تحت مجوز [GPL-3.0](https://github.com/artart222/CodeArt/blob/main/LICENSE) منتشر شده است.

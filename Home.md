@@ -39,7 +39,8 @@ See [Installation](Installation) for the requirements and the full install.
 - [LSP, formatting and Treesitter](LSP-and-Treesitter)
 - [Themes](Themes)
 - [Plugins](Plugins): what is included and the flag that turns each one off
-- [Migrating to 2.2 / 2.3](Migrating): renamed settings and replaced plugins
+- [Setup wizard](Setup-wizard): `:CodeArtSetup` picks your languages, theme and plugins
+- [Migrating to 2.2 – 2.5](Migrating): renamed settings, replaced plugins and moved modules
 - [Troubleshooting and FAQ](Troubleshooting-and-FAQ)
 - [Contributing and donating](Contributing)
 - [فارسی](https://artart222.github.io/CodeArt/fa/): the main pages in Persian
