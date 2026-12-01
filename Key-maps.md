@@ -49,7 +49,7 @@ The end-of-line parameter hint (`config.signature_hint`) has no keys; it appears
 | Keys | Group |
 |------|--------|
 | `<leader>b` | Buffer |
-| `<leader>f` | Find (Telescope) |
+| `<leader>f` | Find (Telescope, or snacks with `config.picker = "snacks"`) |
 | `<leader>g` | Git |
 | `<leader>l` | LSP |
 | `<leader>n` | Neo-tree |
@@ -73,7 +73,9 @@ The end-of-line parameter hint (`config.signature_hint`) has no keys; it appears
 | `<leader>bm` | Maximize / zoom the current buffer (snacks.nvim) |
 | `<leader>bz` | Zen mode (snacks.nvim) |
 
-### Find (Telescope)
+### Find
+
+These, the git pickers, the colorscheme pickers and the diagnostics fallback open Telescope, or the snacks.nvim picker with `config.picker = "snacks"` (see [Configuration](configuration.md#picker)).
 
 | Keys | Action |
 |------|--------|
@@ -89,9 +91,9 @@ The end-of-line parameter hint (`config.signature_hint`) has no keys; it appears
 
 | Keys | Action |
 |------|--------|
-| `<leader>gc` / `<leader>gC` | Commit history / commits of the current buffer (Telescope) |
-| `<leader>gb` | Branches (Telescope) |
-| `<leader>gs` | Status with diff (Telescope) |
+| `<leader>gc` / `<leader>gC` | Commit history / commits of the current buffer (picker) |
+| `<leader>gb` | Branches (picker) |
+| `<leader>gs` | Status with diff (picker) |
 | `<leader>gj` / `<leader>gk` | Next / previous hunk (gitsigns) |
 | `<leader>gp` | Preview hunk |
 | `<leader>gS` / `<leader>gu` | Stage hunk / undo stage hunk |
@@ -113,13 +115,43 @@ The end-of-line parameter hint (`config.signature_hint`) has no keys; it appears
 | `<leader>lgi` / `<leader>lgt` | Go to implementation / type definition |
 | `<leader>llr` | References |
 | `<leader>lld` | Diagnostics in the location list |
-| `<leader>llD` | Diagnostics in Trouble (or Telescope if Trouble is disabled) |
+| `<leader>llD` | Diagnostics in Trouble (or the picker if Trouble is disabled) |
 | `<leader>lo` | Symbol outline (outline.nvim) |
 | `<leader>lwa` / `<leader>lwr` / `<leader>lwl` | Add / remove / list workspace folders |
 | `<leader>lI` | Open Mason |
 | `<leader>li` | LSP info (`:checkhealth vim.lsp`) |
 
-With lspsaga enabled (the default), code action, hover, rename, line diagnostics and diagnostic jumps use lspsaga; otherwise they use Neovim's built-in functions.
+Code action, hover, rename, line diagnostics and diagnostic jumps use Neovim's built-in functions (`vim.lsp.buf.*`, `vim.diagnostic.*`). Code actions show in the picker's menu with `config.picker = "snacks"` (see [Configuration](configuration.md#picker)).
+
+#### Neovim's own LSP keys
+
+Neovim 0.12 maps these by itself when a language server attaches, and CodeArt keeps them:
+
+| Keys | Action |
+|------|--------|
+| `K` | Hover documentation |
+| `grn` | Rename |
+| `gra` | Code action (normal and visual mode) |
+| `grr` | References |
+| `gri` | Go to implementation |
+| `grt` | Go to type definition |
+| `gO` | Document symbols |
+| `]d` / `[d` | Next / previous diagnostic |
+| `<C-w>d` | Diagnostics for the cursor position in a float |
+
+See `:help lsp-defaults` and `:help diagnostic-defaults`.
+
+#### lspsaga (optional)
+
+lspsaga.nvim is off by default since 2.3. To turn it back on, set this in `codeart_settings.lua` and restart:
+
+```lua
+M.disable_plugins = {
+  lspsaga = false,
+}
+```
+
+Then `<leader>la`, `<leader>lh`, `<leader>lr`, `<leader>ld` and `<leader>lgj` / `<leader>lgk` use lspsaga's code action, hover, rename, line diagnostics and diagnostic jumps again. Options go in `config.lspsaga`.
 
 ### Neo-tree
 
@@ -142,7 +174,7 @@ Inside neo-tree, `<C-h>` toggles hidden files.
 
 | Keys | Action |
 |------|--------|
-| `<leader>cf` | Pick a colorscheme (Telescope) |
+| `<leader>cf` | Pick a colorscheme (picker) |
 | `<leader>cp` | Pick a colorscheme with live preview |
 | `<leader>co` | Cycle the Onedark style |
 | `<leader>cc` | Catppuccin (when enabled) |
