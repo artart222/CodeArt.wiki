@@ -37,7 +37,8 @@ powershell.exe -executionpolicy bypass -file $HOME\AppData\Local\nvim\installer\
 1. Open Neovim
 2. Run `:Lazy sync`
 3. Restart Neovim
-4. Install language tools as needed — see [LSP and Treesitter](LSP-and-Treesitter)
+4. Run `:checkhealth codeart` to see if any external tool is missing
+5. Install language tools as needed — see [LSP and Treesitter](LSP-and-Treesitter)
 
 If icons look wrong, set your terminal font to a Nerd Font (e.g. JetBrains Mono Nerd Font).
 
@@ -56,7 +57,7 @@ To make it permanent, add an alias such as `alias codeart='NVIM_APPNAME=codeart 
 
 ## Update
 
-Run `:CodeArtUpdate` inside Neovim. It updates CodeArt and its plugins (`git pull --ff-only` + `:Lazy sync`), not Neovim itself. See [Update](Update).
+Run `:CodeArtUpdate` inside Neovim. It updates CodeArt and its plugins (`git fetch` + fast-forward, then `:Lazy sync`), not Neovim itself. See [Update](Update).
 
 ## Uninstall
 
