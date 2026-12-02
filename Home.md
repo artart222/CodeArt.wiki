@@ -2,7 +2,7 @@
 
 # CodeArt
 
-CodeArt is a general-purpose Neovim configuration (a "distro") written in Lua. It gives you a ready-to-use IDE-like setup — dashboard, file tree, fuzzy finder, LSP with completion, formatting and linting, treesitter highlighting, debugging, running tests, git integration and a set of themes — while keeping your own changes in a single settings file that updates never touch. Pick your languages with one setting (`languages = { "python", "web", "lua" }`) and the [language packs](Language-packs) install their servers, formatters, linters, parsers, debuggers and test adapters for you.
+CodeArt is a general-purpose Neovim configuration (a "distro") written in Lua. It gives you a ready-to-use IDE-like setup — dashboard, file tree, fuzzy finder, LSP with completion, formatting and linting, treesitter highlighting, debugging, running tests, running and building your project, git integration and a set of themes — while keeping your own changes in a single settings file that updates never touch. Pick your languages with one setting (`languages = { "python", "web", "lua" }`) and the [language packs](Language-packs) install their servers, formatters, linters, parsers, debuggers and test adapters for you.
 
 ![CodeArt demo](https://raw.githubusercontent.com/artart222/CodeArt/main/docs/assets/demo.gif)
 
@@ -18,7 +18,7 @@ CodeArt is a general-purpose Neovim configuration (a "distro") written in Lua. I
 - **Editing:** built-in `gc` commenting plus block comments (`gb`), [nvim-surround](https://github.com/kylechui/nvim-surround), autopairs, auto-tags and [vim-matchup](https://github.com/andymass/vim-matchup).
 - **Focus:** zen mode (`<leader>bz`) and buffer zoom (`<leader>bm`) from [snacks.nvim](https://github.com/folke/snacks.nvim), and optional smooth scrolling.
 - **Themes:** Enfocado (default), Tokyonight, Nightfly, Moonfly, Nordic, Onedark and Catppuccin, with a live-preview picker (`<leader>cp`).
-- **One settings file:** `codeart_settings.lua` is ignored by git and merged over the defaults, so `:CodeArtUpdate` never conflicts with your changes.
+- **Your files in one folder:** `user/` (settings, plugin specs, language packs, key maps, autocmds) is ignored by git, and `user/settings.lua` is merged over the defaults, so `:CodeArtUpdate` never conflicts with your changes.
 
 ## Try it without touching your config
 
@@ -40,7 +40,9 @@ See [Installation](Installation) for the requirements and the full install.
 - [Themes](Themes)
 - [Plugins](Plugins): what is included and the flag that turns each one off
 - [Setup wizard](Setup-wizard): `:CodeArtSetup` picks your languages, theme and plugins
-- [Migrating to 2.2 – 2.7](Migrating): renamed settings, replaced plugins, moved modules and Rust options
+- [Migrating to 2.2 – 2.8](Migrating): renamed settings, replaced plugins, moved modules, Rust options and the `user/` folder
+- [Coming from another config](Coming-from-another-config): LunarVim, LazyVim, AstroNvim, NvChad and kickstart.nvim settings in CodeArt
+- [Running and building](Running-and-building) and [Extras](Extras)
 - [Troubleshooting and FAQ](Troubleshooting-and-FAQ)
 - [Contributing and donating](Contributing)
 - [فارسی](https://artart222.github.io/CodeArt/fa/): the main pages in Persian

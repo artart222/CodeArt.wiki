@@ -5,7 +5,8 @@
 - [Installation](Installation)
 - [Setup wizard](Setup-wizard)
 - [Update](Update)
-- [Migrating to 2.2 – 2.7](Migrating)
+- [Migrating to 2.2 – 2.8](Migrating)
+- [Coming from another config](Coming-from-another-config)
 
 **Using CodeArt**
 
@@ -14,6 +15,8 @@
 - [Language packs](Language-packs)
 - [Debugging](Debugging)
 - [Testing](Testing)
+- [Running and building](Running-and-building)
+- [Extras](Extras)
 - [LSP, formatting and Treesitter](LSP-and-Treesitter)
 - [Themes](Themes)
 - [Plugins](Plugins)
@@ -35,6 +38,9 @@
 - [بسته‌های زبان](fa-Language-packs)
 - [دیباگ](fa-Debugging)
 - [اجرای تست‌ها](fa-Testing)
+- [اجرا و ساخت پروژه](fa-Running-and-building)
+- [افزونه‌های اختیاری](fa-Extras)
+- [آمدن از پیکربندی دیگر](fa-Coming-from-another-config)
 - [عیب‌یابی](fa-Troubleshooting-and-FAQ)
 
 **Links**

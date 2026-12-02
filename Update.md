@@ -39,21 +39,47 @@ It does **not** upgrade Neovim. Install or upgrade Neovim with your OS package m
 
 Only fetches and reports: your version, the version an update would bring, the new commits, the BREAKING lines and anything that would stop the update (local changes or local commits). Nothing is changed.
 
+If an update breaks something for you, `:CodeArtUpdate rollback` takes you back to the version you had before (see [below](#codeartupdate-rollback)).
+
+### `:CodeArtUpdate rollback`
+
+Goes back to the version you had before an update, if the new one breaks something for you.
+
+Every time `:CodeArtUpdate` moves the config to a new commit, it first saves a **snapshot** of where you were: the commit, the `lazy-lock.json` you had (the plugin versions that were installed), the CodeArt version and the time. The last three are kept, in `stdpath("state")/codeart/update-snapshots/` (`~/.local/state/nvim/codeart/update-snapshots/` on Linux and macOS), outside the config folder.
+
+`:CodeArtUpdate rollback`:
+
+1. lists the snapshots, newest first (`CodeArt 2.7.0 (0ea214f), saved 2026-12-02 16:30`)
+2. asks you to confirm
+3. resets the config to that commit (`git reset --hard`), puts its `lazy-lock.json` back, and syncs plugins, Mason tools and parsers like an update does
+4. tells you to restart Neovim
+
+`:CodeArtUpdate` brings you forward to the latest version again whenever you want.
+
+It refuses, and changes nothing, when:
+
+- you have local changes to tracked files (a rollback would lose them; commit them, or drop them with `git -C ~/.config/nvim checkout -- <file>`, first)
+- your branch has local commits that are not on the remote (they would be dropped)
+- a merge or rebase is in progress, or HEAD is detached
+- there is no snapshot yet (nothing has been updated since 2.8)
+
+Your `user/` folder and any other git-ignored files are never changed by a rollback. Going back to a version before 2.8, which reads `codeart_settings.lua` and `languages/`, also copies `user/settings.lua` and `user/languages/*.lua` there (it never overwrites a file); the next start of 2.8 moves them back, keeping whichever copy is newer.
+
 ## Customizations and local changes
 
-Put customizations in `codeart_settings.lua` (config root, ignored by git) and your own language packs in `languages/` (also ignored). Updates never touch them. See [Configuration](Configuration) and the [Setup wizard](Setup-wizard).
+Put customizations in the `user/` folder of the config: settings in `user/settings.lua`, plugin specs in `user/plugins/`, your own language packs in `user/languages/`, key maps in `user/keymaps.lua`. Git ignores the folder and updates never touch it. See [Configuration](Configuration) and the [Setup wizard](Setup-wizard).
 
 If you edited `lua/user_settings.lua` before 2.2, run `:CodeArtMigrateSettings` (CodeArt also offers this on first start), then `git checkout -- lua/user_settings.lua`. Otherwise those edits count as local changes and stop every update.
 
 ### Local changes to tracked files
 
-`:CodeArtUpdate` fetches first, so if you are offline or the remote can't be reached it stops before changing anything. If you changed files that git tracks (anything except `codeart_settings.lua`, `languages/` and other ignored files), it **stops before the update** and lists them:
+`:CodeArtUpdate` fetches first, so if you are offline or the remote can't be reached it stops before changing anything. If you changed files that git tracks (anything except `user/` and other ignored files), it **stops before the update** and lists them:
 
 ```text
 CodeArt was not updated: you changed files that the update may replace:
   lua/codeart/maps.lua
 Nothing was changed. Choose one, then run :CodeArtUpdate again:
-  - put your customizations in codeart_settings.lua (updates never touch it) and drop the edits: git -C ~/.config/nvim checkout -- <file>
+  - put your customizations in user/settings.lua (updates never touch it) and drop the edits: git -C ~/.config/nvim checkout -- <file>
   - or run :CodeArtUpdate stash to save them (git stash + a patch in ~/.local/state/nvim/codeart/backups), update, and put them back
   - or commit them and run git -C ~/.config/nvim pull --rebase yourself
 ```
@@ -75,7 +101,7 @@ git -C ~/.config/nvim stash apply <stash id>        # from the message or `git s
 git -C ~/.config/nvim apply --3way <path to patch>  # same changes, from the backup file
 ```
 
-Both leave conflict markers where your change and the update touched the same lines. Untracked and git-ignored files (such as `codeart_settings.lua`) are never touched. If your config has local commits, `:CodeArtUpdate` stops and asks you to run `git pull --rebase` yourself.
+Both leave conflict markers where your change and the update touched the same lines. Untracked and git-ignored files (such as everything in `user/`) are never touched. If your config has local commits, `:CodeArtUpdate` stops and asks you to run `git pull --rebase` yourself.
 
 ## Migrating from older CodeArt
 
