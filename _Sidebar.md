@@ -5,7 +5,7 @@
 - [Installation](Installation)
 - [Setup wizard](Setup-wizard)
 - [Update](Update)
-- [Migrating to 2.2 – 2.5](Migrating)
+- [Migrating to 2.2 – 2.7](Migrating)
 
 **Using CodeArt**
 
@@ -13,6 +13,7 @@
 - [Key maps](Key-maps)
 - [Language packs](Language-packs)
 - [Debugging](Debugging)
+- [Testing](Testing)
 - [LSP, formatting and Treesitter](LSP-and-Treesitter)
 - [Themes](Themes)
 - [Plugins](Plugins)
@@ -33,6 +34,7 @@
 - [کلیدهای میانبر](fa-Key-maps)
 - [بسته‌های زبان](fa-Language-packs)
 - [دیباگ](fa-Debugging)
+- [اجرای تست‌ها](fa-Testing)
 - [عیب‌یابی](fa-Troubleshooting-and-FAQ)
 
 **Links**

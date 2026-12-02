@@ -16,6 +16,8 @@ CodeArt با [nvim-dap](https://github.com/mfussenegger/nvim-dap) و [nvim-dap-u
 
 همهٔ کلیدهای دیباگ در صفحهٔ [کلیدهای میانبر](fa-Key-maps) هستند.
 
+برای دیباگ یک تست، مکان‌نما را داخل آن ببرید و `<leader>Td` (`:CodeArtTest debug`) را بزنید؛ neotest آن را با همان دیباگر اجرا می‌کند. صفحهٔ [اجرای تست‌ها](fa-Testing).
+
 ## برای هر زبان
 
 | بسته | دیباگر | پیکربندی‌های اجرا |

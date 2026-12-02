@@ -2,7 +2,7 @@
 
 # CodeArt
 
-CodeArt is a general-purpose Neovim configuration (a "distro") written in Lua. It gives you a ready-to-use IDE-like setup — dashboard, file tree, fuzzy finder, LSP with completion, formatting and linting, treesitter highlighting, debugging, git integration and a set of themes — while keeping your own changes in a single settings file that updates never touch. Pick your languages with one setting (`languages = { "python", "web", "lua" }`) and the [language packs](Language-packs) install their servers, formatters, linters, parsers and debuggers for you.
+CodeArt is a general-purpose Neovim configuration (a "distro") written in Lua. It gives you a ready-to-use IDE-like setup — dashboard, file tree, fuzzy finder, LSP with completion, formatting and linting, treesitter highlighting, debugging, running tests, git integration and a set of themes — while keeping your own changes in a single settings file that updates never touch. Pick your languages with one setting (`languages = { "python", "web", "lua" }`) and the [language packs](Language-packs) install their servers, formatters, linters, parsers, debuggers and test adapters for you.
 
 ![CodeArt demo](https://raw.githubusercontent.com/artart222/CodeArt/main/docs/assets/demo.gif)
 
@@ -40,7 +40,7 @@ See [Installation](Installation) for the requirements and the full install.
 - [Themes](Themes)
 - [Plugins](Plugins): what is included and the flag that turns each one off
 - [Setup wizard](Setup-wizard): `:CodeArtSetup` picks your languages, theme and plugins
-- [Migrating to 2.2 – 2.5](Migrating): renamed settings, replaced plugins and moved modules
+- [Migrating to 2.2 – 2.7](Migrating): renamed settings, replaced plugins, moved modules and Rust options
 - [Troubleshooting and FAQ](Troubleshooting-and-FAQ)
 - [Contributing and donating](Contributing)
 - [فارسی](https://artart222.github.io/CodeArt/fa/): the main pages in Persian
