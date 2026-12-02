@@ -13,7 +13,7 @@
 | `user/languages/*.lua` | بسته‌های زبان خودتان، یا جایگزین یک بستهٔ همراه ([بسته‌های زبان](fa-Language-packs)) |
 | `user/keymaps.lua`، `user/autocmds.lua` | کلیدها و autocmdهای شما، بعد از مال CodeArt ([پایین‌تر](#user-keymaps)) |
 
-CodeArt 2.2 تا 2.7 تنظیمات را در `codeart_settings.lua` و بسته‌ها را در `languages/` کنار `init.lua` نگه می‌داشت. نسخهٔ 2.8 در اولین اجرا آن‌ها را به `user/` منتقل می‌کند، اصل فایل‌ها را در `user/backup/` نگه می‌دارد و یک بار خبر می‌دهد؛ بخش [«2.8: فایل‌های شما به `user/` می‌روند»](https://artart222.github.io/CodeArt/migration/#28-your-files-move-to-user) (انگلیسی) را ببینید.
+CodeArt 2.2 تا 2.7 تنظیمات را در `codeart_settings.lua` و بسته‌ها را در `languages/` کنار `init.lua` نگه می‌داشت. نسخهٔ 2.8 در اولین اجرا آن‌ها را به `user/` منتقل می‌کند، اصل فایل‌ها را در `user/backup/` نگه می‌دارد و یک بار خبر می‌دهد؛ بخش [«2.8: فایل‌های شما به `user/` می‌روند»](fa-Migrating#28-your-files-move-to-user) را ببینید.
 
 تنظیمات شما در فایل **`user/settings.lua`** است (مثلاً `~/.config/nvim/user/settings.lua`). دستور `:CodeArtConfig` این فایل را باز می‌کند و اگر وجود نداشته باشد، آن را از روی فایل نمونه می‌سازد. دستور **`:CodeArtSetup`** انتخاب‌های رایج (زبان‌ها، تم، picker، درخت فایل، افزونه‌های اختیاری و قالب‌بندی هنگام ذخیره) را برایتان می‌نویسد؛ صفحهٔ [راه‌اندازی سریع](fa-Setup-wizard) را ببینید.
 
@@ -63,6 +63,7 @@ M.disable_plugins = {
 
 - **neotest** (اجرای تست‌ها، `<leader>T`) به‌طور پیش‌فرض روشن است؛ `neotest = true` خاموشش می‌کند. صفحهٔ [اجرای تست‌ها](fa-Testing).
 - **overseer** (اجرا و ساخت پروژه، `<leader>R`) به‌طور پیش‌فرض روشن است و با اولین استفاده بارگذاری می‌شود؛ `overseer = true` خاموشش می‌کند. صفحهٔ [اجرا و ساخت پروژه](fa-Running-and-building).
+- **schemastore** (schemaهای JSON برای jsonls، فقط با بستهٔ `web`) به‌طور پیش‌فرض روشن است؛ `schemastore = true` خاموشش می‌کند.
 - **flash**، **treesitter_textobjects**، **grug_far** و **diffview** فقط وقتی extra مربوطشان روشن باشد نصب می‌شوند؛ `true` فقط همان یکی را حذف می‌کند. صفحهٔ [افزونه‌های اختیاری](fa-Extras).
 - **lsp_file_operations**: تغییر نام یا جابه‌جایی فایل در neo-tree به سرور زبان خبر داده می‌شود تا importها به‌روز شوند. `lsp_file_operations = true` خاموشش می‌کند.
 
@@ -164,6 +165,10 @@ M.config = {
 
 تنظیمات resession.nvim در `config.resession` قرار می‌گیرد. `:CodeArtSetup` هم می‌تواند جلسه‌ها را روشن کند.
 
+### پروژه‌ها
+
+با `<leader>fp` یا `:CodeArtProjects` فهرست پروژه‌های اخیرتان باز می‌شود: ریشهٔ git فایل‌هایی که اخیراً باز کرده‌اید و پوشه‌هایی که جلسهٔ ذخیره‌شده دارند. با انتخاب یک پروژه، CodeArt به آن پوشه می‌رود و اگر جلسه‌ها روشن باشند و آن پوشه جلسه داشته باشد، جلسه‌اش را بار می‌کند؛ وگرنه جست‌وجوی فایل را در همان پوشه باز می‌کند. این فهرست با همان picker شما (`config.picker`) باز می‌شود و افزونهٔ دیگری لازم ندارد.
+
 ### اجرا و ساخت پروژه
 
 `<leader>R` و `:CodeArtRun` / `:CodeArtBuild` کارهای پروژهٔ شما (targetهای Makefile، اسکریپت‌های `package.json`، Cargo، Go، Just، mise و `.vscode/tasks.json`) را با [overseer.nvim](https://github.com/stevearc/overseer.nvim) اجرا می‌کنند. گزینه‌های overseer در `config.overseer` قرار می‌گیرند. صفحهٔ [اجرا و ساخت پروژه](fa-Running-and-building).
@@ -199,7 +204,7 @@ M.config.other_configs = function()
 end
 ```
 
-تم‌های همراه: `enfocado` (پیش‌فرض)، `tokyonight`، `nightfly`، `moonfly`، `nordic`، `onedark` و `catppuccin` (خاموش). جزئیات بیشتر در [صفحهٔ تم‌ها (انگلیسی)](https://artart222.github.io/CodeArt/themes/).
+تم‌های همراه: `enfocado` (پیش‌فرض)، `tokyonight`، `nightfly`، `moonfly`، `nordic`، `onedark` و `catppuccin` (خاموش). جزئیات بیشتر در [صفحهٔ تم‌ها](fa-Themes).
 
 <a id="user-plugins"></a>
 
@@ -277,6 +282,7 @@ wk_add({
 | `:CodeArtRun` | اجرای یک کار پروژه (`last`، `pick`، `build`، `list`، `quickfix`، `stop`؛ بدون آرگومان: آخرین کار یا انتخاب یکی). صفحهٔ [اجرا و ساخت پروژه](fa-Running-and-building) |
 | `:CodeArtBuild` | اجرای کار build پروژه |
 | `:CodeArtTest` | اجرای تست‌ها با neotest (`nearest`، `file`، `project`، `last`، `debug`، `summary`، `output`، `panel`، `watch`، `stop`). صفحهٔ [اجرای تست‌ها](fa-Testing) |
+| `:CodeArtProjects` | انتخاب یک پروژهٔ اخیر: رفتن به پوشه‌اش و بار کردن جلسه یا جست‌وجوی فایل |
 | `:CodeArtSession` | جلسهٔ پوشهٔ فعلی (`load`، `save`، `pick`، `delete`)؛ فقط وقتی `config.sessions.enabled` روشن باشد |
 
 فهرست کامل گزینه‌ها و مقدارهای پیش‌فرضشان در [مرجع پیکربندی (انگلیسی)](https://artart222.github.io/CodeArt/configuration/#reference) است.

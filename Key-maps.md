@@ -101,6 +101,7 @@ These, the git pickers, the colorscheme pickers and the diagnostics fallback ope
 | `<leader>ff` | Files |
 | `<leader>fh` | Help tags |
 | `<leader>fo` | Recent files |
+| `<leader>fp` | Projects |
 | `<leader>fw` | Live grep |
 
 <!-- /keymaps:<leader>f -->

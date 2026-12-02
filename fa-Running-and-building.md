@@ -56,9 +56,21 @@ CodeArt کارهای (task) پروژهٔ شما را با [overseer.nvim](https:
 | `lua` | فایل `.lua`؛ `stylua.toml`، `.busted`، `*.rockspec` | `nvim -l <file>`، `lua <file>`؛ `stylua --check .`، `busted`، `luarocks make` |
 | `bash` | اسکریپت shell | `bash <file>`، `shellcheck <file>` |
 | `docker` | `Dockerfile`؛ `compose.yaml` / `docker-compose.yml` | `docker build`، `hadolint Dockerfile`؛ `docker compose up`، `docker compose down` |
-| `markdown` | `mkdocs.yml`؛ فایل `.md` | `mkdocs build`، `mkdocs serve`؛ `pandoc <file> to HTML` |
+| `markdown` | `mkdocs.yml` یا `zensical.toml`؛ فایل `.md` | `mkdocs build`، `mkdocs serve` (فقط با `mkdocs.yml`)؛ `zensical build`، `zensical serve`؛ `pandoc <file> to HTML` |
 | `toml` | فایل `.toml`؛ `taplo.toml` | `taplo check <file>`؛ `taplo fmt --check` |
 | `yaml` | فایل `.yaml`؛ `.github/workflows/` | `yamllint <file>`؛ `actionlint` |
+| `sql` | فایل `.sql` | `sqruff lint <file>`، `sqlite3 :memory: < <file>`؛ اگر `$DATABASE_URL` یا `$PGDATABASE` تعریف شده باشد `psql -f <file>` |
+| `php` | فایل `.php`؛ `composer.json`، `phpunit.xml`، `phpstan.neon`، `artisan` | `php <file>`؛ `composer install`، `phpunit` و `phpstan analyse` (از `vendor/bin`)، `php artisan serve` |
+| `zig` | `build.zig`؛ فایل `.zig` | `zig build`، `zig build run`، `zig build test`؛ `zig run <file>` (بیرون از پروژهٔ `build.zig`)، `zig test <file>` |
+| `ruby` | فایل `.rb`؛ `Gemfile`، `.rspec`، `bin/rails` | `ruby <file>`؛ `bundle install`، `rspec` (در پروژهٔ Bundler با `bundle exec`)، `rails server`. کارهای Rakefile را خود overseer می‌آورد |
+| `kotlin` | فایل `.kt` / `.kts` بیرون از پروژهٔ Gradle یا Maven | `kotlinc <file>` (کامپایل و اجرا؛ فایل `.kts` به شکل اسکریپت اجرا می‌شود). پروژه‌های Gradle و Maven کارهای بستهٔ `java` را می‌گیرند |
+| `terraform` | پوشه‌ای با فایل‌های `.tf` | `terraform init`، `terraform validate`، `terraform plan`، `terraform fmt -check -recursive` (اگر فقط OpenTofu نصب باشد با `tofu`) |
+| `powershell` | فایل `.ps1`؛ فایل `*.Tests.ps1` | `pwsh <file>`؛ `Invoke-Pester` (Pester 5) |
+| `vue` | `package.json` با `vue-tsc` نصب‌شده | `vue-tsc --noEmit`. اسکریپت‌های پروژه (`vite`، `vite build` و ...) از `package.json` می‌آیند |
+| `dart` | `pubspec.yaml`؛ فایل `.dart` بیرون از پروژه | `dart pub get`، `dart run`، `dart test`، `dart analyze` (اگر `pubspec.yaml` از Flutter استفاده کند نسخهٔ `flutter` آن‌ها)؛ `dart run <file>` |
+| `tex` | فایل `.tex`؛ فایل `.typ` | `latexmk -pdf <file>`، `latexmk -c` (بدون latexmk دستور `tectonic <file>`)؛ `typst compile <file>`، `typst watch <file>` (با typst CLI) |
+| `nix` | `flake.nix`؛ `default.nix`؛ فایل `.nix` | `nix build`، `nix run`، `nix flake check`، `nix flake update`؛ `nix-build` (بدون flake)؛ `nix eval <file>` |
+| `elixir` | فایل `.exs`، یا فایل `.ex` بیرون از پروژهٔ Mix | `elixir <file>`. پروژه‌های Mix همهٔ کارهای `mix` (`mix test`، `mix phx.server` و ...) را از overseer می‌گیرند |
 
 کاری که برای یک فایل است فایلش را به خاطر می‌سپارد: `<leader>Rr` حتی بعد از رفتن به بافر دیگر همان را دوباره اجرا می‌کند.
 
@@ -67,22 +79,24 @@ CodeArt کارهای (task) پروژهٔ شما را با [overseer.nvim](https:
 یک بسته در `user/languages/` هم می‌تواند قالب داشته باشد:
 
 ```lua
--- user/languages/zig.lua
+-- user/languages/ocaml.lua
 return {
-  description = "Zig",
-  filetypes = { "zig" },
+  description = "OCaml",
+  filetypes = { "ocaml" },
   run = {
-    { name = "zig build", root = { "build.zig" }, cmd = { "zig", "build" }, tags = { "BUILD" } },
-    { name = "zig run $FILE", filetypes = { "zig" }, cmd = { "zig", "run", "$FILE" }, tags = { "RUN" } },
+    { name = "dune build", root = { "dune-project" }, cmd = { "dune", "build" }, tags = { "BUILD" } },
+    { name = "ocaml $FILE", filetypes = { "ocaml" }, cmd = { "ocaml", "$FILE" }, tags = { "RUN" } },
   },
 }
 ```
 
 فیلدها: `name` (نام در فهرست)، `cmd` (فهرست، رشته‌ای که shell اجرا می‌کند، یا `function(ctx)`؛ `$FILE` فایل فعلی، `$STEM` همان مسیر بدون پسوند، `$ROOT` پوشهٔ پروژه و `$DIRNAME` نام آن)، `root` (نام فایل‌ها یا پوشه‌هایی که پروژه را نشان می‌دهند، با glob مثل `*.csproj`، یا یک تابع)، `outermost`، `filetypes`، `when`، `needs` (برنامه‌هایی که باید نصب باشند)، `cwd` (`"root"` یا `"file"`) و `tags` (`BUILD` همان است که `:CodeArtBuild` اجرا می‌کند). جدول کامل در [صفحهٔ انگلیسی](https://artart222.github.io/CodeArt/running/) آمده است.
 
+برای اجرای چند دستور پشت سر هم، به‌جای نوشتن `a && b` از `cmd` مقدار `require("codeart.languages.util").chain({ cmd1, cmd2 })` را برگردانید: هر آرگومان را برای همان shell که taskها را اجرا می‌کند نقل‌قول می‌کند و در اولین خطا می‌ایستد، حتی در Windows PowerShell 5.1 که `&&` ندارد (`a; if ($?) { b }`). در ویندوز CodeArt اگر `pwsh` نصب باشد taskها را با آن اجرا می‌کند و وگرنه با Windows PowerShell.
+
 ### کدام کار build است
 
-`:CodeArtBuild` کارهایی را برمی‌دارد که به‌عنوان build علامت خورده‌اند (`cargo build`، `cmake build`، `dotnet build`، `mvn compile`، `gradle build`، `go build`، `uv sync`، `pip install -r requirements.txt`، `mkdocs build`، کارهای گروه `build` در VS Code). اگر چنین کاری نباشد به‌ترتیب دنبال `make all`، `make build` و بعد هر کاری که `build` در نامش دارد می‌گردد. اگر چیزی پیدا نشود همین را می‌گوید؛ `<leader>Rp` همچنان همهٔ کارها را نشان می‌دهد.
+`:CodeArtBuild` کارهایی را برمی‌دارد که به‌عنوان build علامت خورده‌اند (`cargo build`، `cmake build`، `dotnet build`، `mvn compile`، `gradle build`، `go build`، `uv sync`، `pip install -r requirements.txt`، `mkdocs build`، `zensical build`، کارهای گروه `build` در VS Code). اگر چنین کاری نباشد به‌ترتیب دنبال `make all`، `make build` و بعد هر کاری که `build` در نامش دارد می‌گردد. اگر چیزی پیدا نشود همین را می‌گوید؛ `<leader>Rp` همچنان همهٔ کارها را نشان می‌دهد.
 
 ### پروژه‌ای که چیزی برای اجرا ندارد
 

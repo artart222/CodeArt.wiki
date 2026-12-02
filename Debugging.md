@@ -31,8 +31,15 @@ Before 2.7 the function keys only worked after the key map plugin had loaded; no
 | `java` | java-debug through jdtls | Launch main class (jdtls finds the main class and class path). Open a `.java` file first so jdtls is running |
 | `bash` | bash-debug-adapter | Launch file (set up by mason-nvim-dap) |
 | `csharp` | netcoredbg | Launch: asks for the `.dll` (set up by mason-nvim-dap). Run `dotnet build` first |
+| `php` | php-debug-adapter (Xdebug) | Listen for Xdebug (port 9003); Launch file (Xdebug). Needs the Xdebug extension in your PHP |
+| `zig` | codelldb | Launch executable: asks for the program (`zig-out/bin/...`). Run `zig build` first |
+| `ruby` | rdbg (the debug gem) | Launch file; Launch file with bundle exec; RSpec current file; Attach to rdbg (port 12345, for `rdbg --open --port 12345`) |
+| `kotlin` | kotlin-debug-adapter | Launch main class (asks for it, for example `com.example.AppKt`); Attach (port 5005). Build with Gradle or Maven first |
+| `powershell` | PowerShell Editor Services | Launch file; Launch file with arguments |
+| `dart` | the SDK's debug adapter (`dart debug_adapter`, or `flutter debug_adapter` in a Flutter project) | Launch file (Dart); Launch app (Flutter, `lib/main.dart`) |
+| `elixir` | ElixirLS's debug adapter (`mix_task`) | mix test; mix run |
 
-[mason-nvim-dap](https://github.com/jay-babu/mason-nvim-dap.nvim) sets up adapters it knows about first (debugpy, delve, codelldb, bash, netcoredbg); a pack then only adds what is still missing.
+[mason-nvim-dap](https://github.com/jay-babu/mason-nvim-dap.nvim) sets up adapters it knows about first (debugpy, delve, codelldb, bash, netcoredbg, php, kotlin, dart and elixir); a pack then only adds what is still missing.
 
 ## Your own launch configurations
 
@@ -51,6 +58,29 @@ M.config = {
   end,
 }
 ```
+
+## Build before debugging
+
+Name a task in `preLaunchTask` and it runs before the debug session starts; the session starts only if the task succeeds. `postDebugTask` runs after the session ends. `"${defaultBuildTask}"` is the project's build task, the one `:CodeArtBuild` runs (CMake, Cargo, `go build`, `dotnet build`, `zig build`, ...); any other name is a task from `<leader>R`, such as `"zig build"` or `"cmake build"`. The tasks run through [overseer.nvim](https://github.com/stevearc/overseer.nvim) (see [Running and building](Running-and-building)), so their output is in the task list (`<leader>Rl`).
+
+In `.vscode/launch.json`:
+
+```json
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "codelldb",
+      "request": "launch",
+      "name": "Build and debug",
+      "program": "${workspaceFolder}/zig-out/bin/app",
+      "preLaunchTask": "${defaultBuildTask}"
+    }
+  ]
+}
+```
+
+Or in `config.other_configs`, with `preLaunchTask = "${defaultBuildTask}"` in the configuration. With `disable_plugins.overseer = true`, these fields are ignored.
 
 ## Settings
 

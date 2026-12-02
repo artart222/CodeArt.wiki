@@ -17,6 +17,8 @@
 - [Testing](Testing)
 - [Running and building](Running-and-building)
 - [Extras](Extras)
+- [AI](AI)
+- [Remote and containers](Remote-and-containers)
 - [LSP, formatting and Treesitter](LSP-and-Treesitter)
 - [Themes](Themes)
 - [Plugins](Plugins)
@@ -24,6 +26,7 @@
 **Help**
 
 - [Troubleshooting and FAQ](Troubleshooting-and-FAQ)
+- [Stability policy](Stability-policy)
 - [Contributing and donating](Contributing)
 - [Release checklist](Release-checklist)
 
@@ -33,6 +36,7 @@
 - [نصب](fa-Installation)
 - [راه‌اندازی سریع](fa-Setup-wizard)
 - [به‌روزرسانی](fa-Update)
+- [مهاجرت به 2.2 تا 2.8](fa-Migrating)
 - [پیکربندی](fa-Configuration)
 - [کلیدهای میانبر](fa-Key-maps)
 - [بسته‌های زبان](fa-Language-packs)
@@ -40,8 +44,14 @@
 - [اجرای تست‌ها](fa-Testing)
 - [اجرا و ساخت پروژه](fa-Running-and-building)
 - [افزونه‌های اختیاری](fa-Extras)
+- [هوش مصنوعی](fa-AI)
+- [راه دور و کانتینرها](fa-Remote-and-containers)
+- [LSP، قالب‌بندی و Treesitter](fa-LSP-and-Treesitter)
+- [تم‌ها](fa-Themes)
+- [افزونه‌ها](fa-Plugins)
 - [آمدن از پیکربندی دیگر](fa-Coming-from-another-config)
 - [عیب‌یابی](fa-Troubleshooting-and-FAQ)
+- [سیاست پایداری](fa-Stability-policy)
 
 **Links**
 

@@ -39,14 +39,31 @@ Neovim را دوباره باز کنید. ابزارها و پارسرهای ن�
 | `toml` | taplo | taplo | taplo | – | – |
 | `docker` | dockerls و docker_compose_language_service | – | hadolint | – | Node.js / npm |
 | `csharp` | roslyn_ls | csharpier | roslyn_ls | netcoredbg | .NET SDK (dotnet) |
+| `sql` | sqls و sqruff | sqruff ⁶ | sqruff (سرور) | – | Go برای sqls |
+| `php` | phpactor | pint یا php-cs-fixer ⁷ | phpactor | php-debug-adapter (Xdebug) | PHP؛ Node.js برای دیباگر |
+| `zig` | zls | zig fmt | zls | codelldb | Zig (نسخهٔ zls باید با آن جور باشد) |
+| `ruby` | ruby_lsp | ruby_lsp (با RuboCop یا Standard پروژه) | ruby_lsp (RuboCop) | rdbg (gem debug) | Ruby (همراه header‌ها) |
+| `kotlin` | kotlin_lsp (JetBrains) | kotlin_lsp | kotlin_lsp | kotlin-debug-adapter | Java 17 به بالا (JDK) |
+| `terraform` | terraformls و tflint | terraform fmt (یا tofu fmt) | tflint (سرور) | – | terraform یا tofu برای قالب‌بندی و کارها |
+| `powershell` | powershell_es (PowerShell Editor Services) | powershell_es | PSScriptAnalyzer (از طریق powershell_es) | PowerShell Editor Services | PowerShell 7 (`pwsh`)؛ Windows PowerShell 5.1 هم کار می‌کند |
+| `vue` | vue_ls و vtsls (با افزونهٔ TypeScript ویو) | prettier | eslint (همراه بستهٔ `web`) | js-debug (همراه بستهٔ `web`) | Node.js / npm |
+| `dart` | dartls (همراه SDK) | dart format | dartls | دیباگر خود SDK | SDK دارت یا فلاتر (چیزی از Mason نصب نمی‌شود) |
+| `tex` | texlab و tinymist (Typst) | latexindent (از طریق texlab) و typstyle (از طریق tinymist) | chktex (از طریق texlab) و tinymist | – | برای LaTeX: latexmk (TeX Live، MacTeX، MiKTeX) یا Tectonic؛ برای Typst چیز دیگری لازم نیست |
+| `nix` | nil_ls ⁸ | nixfmt ⁸ | nil_ls | – | Nix |
+| `elixir` | elixirls (ElixirLS) | mix format | elixirls (کامپایلر و Dialyzer) | دیباگر ElixirLS | Elixir (و Erlang/OTP) |
 
 1. فقط در پروژه‌هایی که فایل `stylua.toml` یا `.stylua.toml` دارند؛ جاهای دیگر lua_ls قالب‌بندی می‌کند.
 2. اگر پروژه prettier خودش را در `node_modules` داشته باشد، همان استفاده می‌شود.
 3. rustfmt همراه rustup نصب می‌شود، نه با Mason.
 4. فقط در پروژه‌هایی که فایل `.clang-format` دارند؛ جاهای دیگر clangd قالب‌بندی می‌کند.
 5. از نسخهٔ 2.7 افزونهٔ [rustaceanvim](https://github.com/mrcjkb/rustaceanvim) خودش rust-analyzer را اجرا می‌کند (نسخهٔ Mason اگر نصب باشد) و دستور `:RustLsp` را اضافه می‌کند. تنظیمات rust-analyzer از این به بعد در `config.rustaceanvim` قرار می‌گیرد، نه در `config.lsp`.
+6. فقط در پروژه‌هایی که فایل `.sqruff` دارند (dialect و قواعد را تعیین می‌کند). sqls به پایگاه‌دادهٔ تعریف‌شده در `config.yml` خودش وصل می‌شود؛ `:DBUI` (افزونهٔ vim-dadbod-ui) پایگاه‌داده را نشان می‌دهد و query اجرا می‌کند.
+7. در پروژه‌هایی که `pint.json` یا `vendor/bin/pint` دارند Laravel Pint، و در پروژه‌هایی که `.php-cs-fixer.php` یا `.php-cs-fixer.dist.php` دارند php-cs-fixer؛ جاهای دیگر phpactor قالب‌بندی می‌کند.
+8. nil و nixfmt از Nix نصب می‌شوند، نه از Mason (Mason برای ساختن nil به cargo و خود Nix نیاز دارد و nixfmt را فقط برای Linux x64 دارد): `nix profile install nixpkgs#nil nixpkgs#nixfmt`. هر دو از PATH استفاده می‌شوند و `:CodeArtLanguages install` برای این بسته چیزی نصب نمی‌کند.
 
-همهٔ بسته‌ها به‌جز `bash`، `markdown`، `yaml`، `toml` و `docker` یک adapter برای اجرای تست با neotest هم دارند. صفحهٔ [اجرای تست‌ها](fa-Testing) را ببینید.
+این بسته‌ها یک adapter برای اجرای تست با neotest هم دارند: `lua`، `python`، `go`، `web`، `rust`، `cpp`، `java`، `csharp`، `php`، `ruby`، `dart`، `elixir`. صفحهٔ [اجرای تست‌ها](fa-Testing) را ببینید.
+
+در بستهٔ `web`، سرور jsonls فایل‌های JSON را با فهرست [SchemaStore](https://www.schemastore.org/) بررسی و کامل می‌کند (`package.json`، `tsconfig.json`، `.eslintrc.json` و ...). این فهرست از [SchemaStore.nvim](https://github.com/b0o/SchemaStore.nvim) می‌آید و jsonls هر schema را اولین باری که لازم شود دانلود می‌کند. اگر خودتان `json.schemas` را در `config.lsp.jsonls` بگذارید، جای این فهرست را می‌گیرد. با `disable_plugins.schemastore = true` این فهرست خاموش می‌شود.
 
 هر بسته پارسرهای treesitter زبان خودش را هم نصب می‌کند. پارسرهای `lua`، `markdown`، `vim`، `vimdoc`، `query` و `c` همراه خود Neovim هستند و دانلود نمی‌شوند.
 
@@ -67,6 +84,16 @@ Neovim را دوباره باز کنید. ابزارها و پارسرهای ن�
 | `sh`، `shell`، `zsh` | `bash` |
 | `javascript`، `js`، `typescript`، `ts`، `html`، `css`، `json`، `node` | `web` |
 | `yml` | `yaml` |
+| `postgresql`، `postgres`، `mysql`، `sqlite` | `sql` |
+| `rb`، `rails` | `ruby` |
+| `kt` | `kotlin` |
+| `tf`، `opentofu`، `tofu`، `hcl` | `terraform` |
+| `pwsh`، `ps1` | `powershell` |
+| `vuejs` | `vue` |
+| `flutter` | `dart` |
+| `latex`، `typst`، `bibtex` | `tex` |
+| `nixos` | `nix` |
+| `ex`، `exs`، `phoenix`، `heex` | `elixir` |
 
 ## دستور :CodeArtLanguages
 
@@ -107,23 +134,23 @@ M.config = {
 
 ## بسته‌های خودتان
 
-یک فایل در پوشهٔ `user/languages/` بگذارید (مثلاً `~/.config/nvim/user/languages/zig.lua`). نام فایل همان نام بسته است. این پوشه هم مثل بقیهٔ `user/` از دید git نادیده گرفته می‌شود و `:CodeArtUpdate` به آن دست نمی‌زند. (CodeArt 2.7 و قبل‌تر بسته‌ها را از `languages/` کنار `init.lua` می‌خواند؛ 2.8 آن‌ها را منتقل می‌کند.)
+یک فایل در پوشهٔ `user/languages/` بگذارید (مثلاً `~/.config/nvim/user/languages/ocaml.lua`). نام فایل همان نام بسته است. این پوشه هم مثل بقیهٔ `user/` از دید git نادیده گرفته می‌شود و `:CodeArtUpdate` به آن دست نمی‌زند. (CodeArt 2.7 و قبل‌تر بسته‌ها را از `languages/` کنار `init.lua` می‌خواند؛ 2.8 آن‌ها را منتقل می‌کند.)
 
 ```lua
--- ~/.config/nvim/user/languages/zig.lua
+-- ~/.config/nvim/user/languages/ocaml.lua
 return {
-  description = "Zig",
-  filetypes = { "zig" },
-  lsp = { "zls" },
-  formatters_by_ft = { zig = { "zigfmt" } },
-  treesitter = { "zig" },
-  mason = { "zls" },
+  description = "OCaml",
+  filetypes = { "ocaml" },
+  lsp = { "ocamllsp" },
+  formatters_by_ft = { ocaml = { "ocamlformat" } },
+  treesitter = { "ocaml" },
+  mason = { "ocaml-lsp", "ocamlformat" },
 }
 ```
 
 ```lua
 -- user/settings.lua
-M.languages = { "zig", "lua" }
+M.languages = { "ocaml", "lua" }
 ```
 
 فایلی هم‌نام یکی از بسته‌های همراه (مثلاً `user/languages/python.lua`) جای آن بسته را می‌گیرد.

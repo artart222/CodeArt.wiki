@@ -11,6 +11,7 @@ Versions follow [Semantic Versioning](https://semver.org/): a patch for fixes on
 - [ ] Start from an up-to-date `main`: `git fetch origin && git switch -c release-X.Y.Z origin/main`.
 - [ ] Every user-visible change has a line under `## [Unreleased]` in `CHANGELOG.md` (Changed, Added, Fixed, Documentation, Removed), and the docs pages match the code.
 - [ ] Renamed or removed settings still work through `lua/codeart/compat.lua` with a one-time notice, and [Migrating](Migrating) explains them.
+- [ ] [Stability policy](Stability-policy): nothing public is removed in a minor release. A public item that a later major release removes is deprecated here first: add it to `lua/codeart/deprecations.lua` (bump `NOTICE_VERSION` so the one-time notice shows again), to the "Removed in" table of the stability page (English and Persian) and to the CHANGELOG. Tag a major release no sooner than six weeks after the minor release that announced its removals.
 
 ## 2. Update plugins
 
@@ -39,15 +40,17 @@ Run everything on the oldest supported Neovim (`minimum_version_needed` in `lua/
 
 - [ ] `stylua --check .`
 - [ ] `actionlint`
-- [ ] `mkdocs build --strict` (with `docs/requirements.txt` installed), then delete `site/`
+- [ ] `zensical build --strict` and `zensical build --strict -f mkdocs-fa.yml` (with `docs/requirements.txt` installed), then delete `site/`
+- [ ] `./scripts/sync-wiki.sh --build-only /tmp/wiki` (every page is in the nav and has a wiki name)
 - [ ] `nvim -l scripts/ci/settings_test.lua` in an XDG sandbox (the same steps as `.github/workflows/neovim-checks.yml`)
 - [ ] `nvim -l scripts/gen_keymaps.lua --check` (the key map page matches the real maps)
+- [ ] `nvim -l scripts/ci/pack_docs_check.lua` (every language pack is in the English and Persian pack, run and test tables)
 - [ ] Start CodeArt in a sandbox, open a file, and try the pickers in both `config.picker` modes
 - [ ] If the startup time changed noticeably, re-measure it and update the numbers in the README
 
 ## 4. Date the CHANGELOG and push
 
-- [ ] Change `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` and commit it alone: `docs(changelog): release X.Y.Z`.
+- [ ] Change `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`, add the `### Highlights` list at the top of the section, and commit it alone: `docs(changelog): release X.Y.Z`.
 - [ ] Fast-forward `main`: `git push origin release-X.Y.Z:main`. Never force-push `main`. If `main` moved, rebase onto it and run the checks again.
 - [ ] Wait for CI on `main` to pass: `gh run list --branch main` and `gh run watch <id>`.
 
@@ -56,12 +59,14 @@ Run everything on the oldest supported Neovim (`minimum_version_needed` in `lua/
 ```bash
 git tag -a vX.Y.Z -m "CodeArt vX.Y.Z" <commit>
 git push origin vX.Y.Z
-gh release create vX.Y.Z --verify-tag --title "CodeArt vX.Y.Z" \
-  --notes-file release-notes.md --latest
 ```
 
-- [ ] `release-notes.md` (kept outside the repo) starts with a short **Highlights** list, then the CHANGELOG section for the version, then `**Full changelog:** https://github.com/artart222/CodeArt/compare/vPREVIOUS...vX.Y.Z`.
-- [ ] The release page shows the notes and is marked as latest.
+Pushing the tag runs `.github/workflows/release.yml`, which checks that the tag is annotated and on `main` and publishes the GitHub release. The notes are built from the CHANGELOG by `scripts/release_notes.py`: the version's `### Highlights` list (bold "Highlights" at the top), its other subsections, then a **Full changelog** compare link from the previous version. Preview them with `python3 scripts/release_notes.py vX.Y.Z`.
+
+- [ ] The CHANGELOG section starts with a short `### Highlights` list (three to five bullets).
+- [ ] The Release run on the tag is green, and the release page shows the notes and is marked as latest (tags with a `-`, such as `v3.0.0-rc.1`, become prereleases).
+- [ ] If the run failed or the notes need a fix: fix the CHANGELOG on `main`, then run the Release workflow by hand with the tag (tick `dry_run` first to see the notes). It edits the existing release.
+- [ ] Fallback without Actions: `python3 scripts/release_notes.py vX.Y.Z > notes.md` and `gh release create vX.Y.Z --verify-tag --title "CodeArt vX.Y.Z" --notes-file notes.md --latest`.
 
 ## 6. Verify
 

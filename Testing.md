@@ -39,6 +39,10 @@ Failed tests also show up as diagnostics in the file, so `<leader>lgj` / `<leade
 | `cpp` | [neotest-ctest](https://github.com/orjangj/neotest-ctest) | CTest: GoogleTest, Catch2, doctest and CppUTest tests that CMake registers | CMake. See [C and C++](#c-and-c) |
 | `java` | [neotest-java](https://github.com/rcasia/neotest-java) | JUnit 5 (JUnit Platform console launcher) | Java, jdtls running for the project (the class path comes from it) and `:NeotestJava setup` once to download the launcher |
 | `csharp` | [neotest-vstest](https://github.com/Nsidorenco/neotest-vstest) | The .NET SDK's test platform (xUnit, NUnit, MSTest, ...; C# and F#) | .NET SDK (`dotnet`) |
+| `php` | [neotest-phpunit](https://github.com/olimorris/neotest-phpunit) | PHPUnit (`vendor/bin/phpunit`) | PHP and `composer install` in the project |
+| `ruby` | [neotest-rspec](https://github.com/olimorris/neotest-rspec) | RSpec (`*_spec.rb`), with `bundle exec` in a Bundler project. Minitest runs from the Rakefile's tasks (`:CodeArtRun`) | Ruby and `bundle install` in the project |
+| `dart` | [neotest-dart](https://github.com/sidlatau/neotest-dart) | `flutter test` when Flutter is installed, else `dart test` | The Dart or Flutter SDK |
+| `elixir` | [neotest-elixir](https://github.com/jfpedroza/neotest-elixir) | ExUnit (`mix test`) | Elixir |
 
 `:checkhealth codeart` has a "Testing (neotest)" section that shows each active pack's adapter and whether its test runner is on PATH.
 
@@ -92,15 +96,15 @@ To turn neotest off: `M.disable_plugins = { neotest = true }`. The `<leader>T` k
 A pack lists the adapter plugin in `test_plugins` and returns the adapter from `test`:
 
 ```lua
--- ~/.config/nvim/user/languages/zig.lua
+-- ~/.config/nvim/user/languages/haskell.lua
 return {
-  description = "Zig",
-  filetypes = { "zig" },
-  lsp = { "zls" },
-  mason = { "zls" },
-  test_plugins = { { "lawrence-laz/neotest-zig" } },
+  description = "Haskell",
+  filetypes = { "haskell" },
+  lsp = { "hls" },
+  mason = { "haskell-language-server" },
+  test_plugins = { { "mrcjkb/neotest-haskell" } },
   test = function()
-    return require("neotest-zig")({})
+    return require("neotest-haskell")({})
   end,
 }
 ```

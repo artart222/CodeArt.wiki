@@ -37,14 +37,31 @@ Restart Neovim. Missing tools and parsers install in the background a moment aft
 | `toml` | taplo | taplo | taplo | – | – |
 | `docker` | dockerls, docker_compose_language_service | – | hadolint | – | Node.js / npm |
 | `csharp` | roslyn_ls | csharpier | roslyn_ls (analyzers) | netcoredbg | .NET SDK (dotnet) |
+| `sql` | sqls, sqruff | sqruff ⁶ | sqruff (server) | – | Go for sqls |
+| `php` | phpactor | pint or php-cs-fixer ⁷ | phpactor | php-debug-adapter (Xdebug) | PHP; Node.js for the debugger |
+| `zig` | zls | zig fmt | zls | codelldb | Zig (zls must match its version) |
+| `ruby` | ruby_lsp | ruby_lsp (the project's RuboCop or Standard) | ruby_lsp (RuboCop) | rdbg (debug gem) | Ruby (with its headers) |
+| `kotlin` | kotlin_lsp (JetBrains) | kotlin_lsp | kotlin_lsp | kotlin-debug-adapter | Java 17+ (a JDK) |
+| `terraform` | terraformls, tflint | terraform fmt (or tofu fmt) | tflint (server) | – | terraform or tofu for formatting and the tasks |
+| `powershell` | powershell_es (PowerShell Editor Services) | powershell_es | PSScriptAnalyzer (through powershell_es) | PowerShell Editor Services | PowerShell 7 (`pwsh`); Windows PowerShell 5.1 works too |
+| `vue` | vue_ls, vtsls (with the Vue TypeScript plugin) | prettier | eslint (with the `web` pack) | js-debug (with the `web` pack) | Node.js / npm |
+| `dart` | dartls (from the SDK) | dart format | dartls | the SDK's debug adapter | The Dart or Flutter SDK (nothing comes from Mason) |
+| `tex` | texlab, tinymist (Typst) | latexindent (through texlab), typstyle (through tinymist) | chktex (through texlab), tinymist | – | latexmk (TeX Live, MacTeX, MiKTeX) or Tectonic for LaTeX; nothing extra for Typst |
+| `nix` | nil_ls ⁸ | nixfmt ⁸ | nil_ls | – | Nix |
+| `elixir` | elixirls (ElixirLS) | mix format | elixirls (compiler, Dialyzer) | ElixirLS's debug adapter | Elixir (and Erlang/OTP) |
 
 1. Only in projects with a `stylua.toml` or `.stylua.toml`. Elsewhere lua_ls formats, so files outside your projects keep their style.
 2. A project's own prettier in `node_modules` wins over Mason's.
 3. rustfmt comes with rustup, not Mason.
 4. Only in projects with a `.clang-format` file. Elsewhere clangd formats.
 5. [rustaceanvim](https://github.com/mrcjkb/rustaceanvim) starts rust-analyzer (Mason's when it is installed) and adds `:RustLsp` (runnables, debuggables, testables, expand macro, explain error, ...). Its options go in `config.rustaceanvim`; settings for rust_analyzer in `config.lsp` do not apply to it (see [rustaceanvim](#rust-and-rustaceanvim)).
+6. Only in projects with a `.sqruff` file (it sets the dialect and rules). sqls connects to the databases in its `config.yml` (see [sqls](https://github.com/sqls-server/sqls#configuration)); `:DBUI` (vim-dadbod-ui) browses a database and runs queries.
+7. Laravel Pint in projects with `pint.json` or `vendor/bin/pint`, php-cs-fixer in projects with `.php-cs-fixer.php` or `.php-cs-fixer.dist.php`. Elsewhere phpactor formats.
+8. nil and nixfmt come from Nix, not Mason (Mason builds nil with cargo, which needs Nix too, and has nixfmt for Linux x64 only): `nix profile install nixpkgs#nil nixpkgs#nixfmt`. They are used from PATH; `:CodeArtLanguages install` installs nothing for this pack.
 
-Every pack except `bash`, `markdown`, `yaml`, `toml` and `docker` also brings a test adapter for [neotest](Testing): neotest-plenary (Lua), neotest-python, neotest-golang, neotest-jest and neotest-vitest (web), rustaceanvim (Rust), neotest-ctest (C/C++), neotest-java and neotest-vstest (C#). See [Testing](Testing#per-language).
+These packs also bring a test adapter for [neotest](Testing): `lua` (neotest-plenary), `python` (neotest-python), `go` (neotest-golang), `web` (neotest-jest and neotest-vitest), `rust` (rustaceanvim), `cpp` (neotest-ctest), `java` (neotest-java), `csharp` (neotest-vstest), `php` (neotest-phpunit), `ruby` (neotest-rspec), `dart` (neotest-dart), `elixir` (neotest-elixir). See [Testing](Testing#per-language).
+
+In the `web` pack, jsonls validates and completes JSON files against the [SchemaStore](https://www.schemastore.org/) catalog (`package.json`, `tsconfig.json`, `.eslintrc.json`, ...) through [SchemaStore.nvim](https://github.com/b0o/SchemaStore.nvim); jsonls downloads a schema the first time a file needs it. Your own `json.schemas` in `config.lsp.jsonls` replace the catalog. `disable_plugins.schemastore = true` turns SchemaStore off.
 
 Every pack also installs the treesitter parsers for its languages (for example `python` and `toml` for the Python pack). Neovim already ships the `lua`, `markdown`, `vim`, `vimdoc`, `query` and `c` parsers, so those are never downloaded.
 
@@ -67,6 +84,16 @@ Mason's netcoredbg download for macOS has been broken upstream at times; if it f
 | `sh`, `shell`, `zsh` | `bash` |
 | `javascript`, `js`, `typescript`, `ts`, `html`, `css`, `json`, `node` | `web` |
 | `yml` | `yaml` |
+| `postgresql`, `postgres`, `mysql`, `sqlite` | `sql` |
+| `rb`, `rails` | `ruby` |
+| `kt` | `kotlin` |
+| `tf`, `opentofu`, `tofu`, `hcl` | `terraform` |
+| `pwsh`, `ps1` | `powershell` |
+| `vuejs` | `vue` |
+| `flutter` | `dart` |
+| `latex`, `typst`, `bibtex` | `tex` |
+| `nixos` | `nix` |
+| `ex`, `exs`, `phoenix`, `heex` | `elixir` |
 
 ## :CodeArtLanguages
 
@@ -131,23 +158,23 @@ M.config = {
 
 ## Your own packs
 
-Put a file in `user/languages/` (for example `~/.config/nvim/user/languages/zig.lua`). The file name is the pack name. Like the rest of `user/`, the folder is ignored by git, so `:CodeArtUpdate` never touches it. (CodeArt 2.7 and older read packs from `languages/` next to `init.lua`; 2.8 moves them.)
+Put a file in `user/languages/` (for example `~/.config/nvim/user/languages/ocaml.lua`). The file name is the pack name. Like the rest of `user/`, the folder is ignored by git, so `:CodeArtUpdate` never touches it. (CodeArt 2.7 and older read packs from `languages/` next to `init.lua`; 2.8 moves them.)
 
 ```lua
--- ~/.config/nvim/user/languages/zig.lua
+-- ~/.config/nvim/user/languages/ocaml.lua
 return {
-  description = "Zig",
-  filetypes = { "zig" },
-  lsp = { "zls" },
-  formatters_by_ft = { zig = { "zigfmt" } },
-  treesitter = { "zig" },
-  mason = { "zls" },
+  description = "OCaml",
+  filetypes = { "ocaml" },
+  lsp = { "ocamllsp" },
+  formatters_by_ft = { ocaml = { "ocamlformat" } },
+  treesitter = { "ocaml" },
+  mason = { "ocaml-lsp", "ocamlformat" },
 }
 ```
 
 ```lua
 -- user/settings.lua
-M.languages = { "zig", "lua" }
+M.languages = { "ocaml", "lua" }
 ```
 
 A file with the same name as a built-in pack (for example `user/languages/python.lua`) replaces that pack. Copy the built-in one from `lua/codeart/languages/` and change what you need.
@@ -176,6 +203,7 @@ Every pack is checked when CodeArt starts. A pack that fails to load or has a wr
 | `plugins` | list of lazy.nvim specs | Other plugins the pack needs (the `rust` pack's rustaceanvim); installed only while the pack is on |
 | `lsp_managed` | `{ server = "plugin" }` | Servers a plugin starts itself; CodeArt and mason-lspconfig leave them alone and `:CodeArtLanguages` shows who starts them |
 | `mason` | list | Mason packages: `"name"` or `{ "name", needs = "program" }` (`needs` may be a list; any one of them is enough) |
+| `needs` | string or list | A program the pack's tools need on PATH when no Mason package names it (a server that comes with its SDK, like `dart`); `:checkhealth codeart` reports it with an install hint |
 | `run` | list of templates | Run and build tasks for `<leader>R` / `:CodeArtRun`, offered whether or not the pack is on; see [Running and building](Running-and-building#templates-in-your-own-packs) |
 
 `require("codeart.languages.install").bin("name")` returns the full path of a program from Mason (or PATH), and `require("codeart.languages.util").set_configs(dap, filetypes, configs)` adds launch configurations without replacing existing ones. See [Debugging](Debugging).

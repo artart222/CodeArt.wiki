@@ -178,6 +178,10 @@ M.config = {
 
 Sessions are stored in `stdpath("data")/dirsession/`. resession.nvim options go in `config.resession`. `:CodeArtSetup` can turn sessions on (in the optional plugins question).
 
+### Projects
+
+`<leader>fp` or `:CodeArtProjects` lists your recent projects: the git roots of your recent files, and the folders that have a saved session. Pick one and CodeArt changes to that folder, then loads its session (when sessions are on and it has one) or opens the file picker in it. The list uses your picker (`config.picker`) and needs no extra plugin.
+
 ### Running and building
 
 `<leader>R` and `:CodeArtRun` / `:CodeArtBuild` run your project's tasks (Makefile targets, `package.json` scripts, Cargo, Go, Just, mise, `.vscode/tasks.json`) with [overseer.nvim](https://github.com/stevearc/overseer.nvim). On by default and loaded on first use; `disable_plugins.overseer = true` turns it off, and overseer options go in `config.overseer`. See [Running and building](Running-and-building).
@@ -338,6 +342,7 @@ All defaults live in `lua/codeart/defaults.lua`; `user_settings.example.lua` lis
 | `neotest` | `false` | neotest and the language packs' test adapters (`<leader>T`, `:CodeArtTest`; see [Testing](Testing)) |
 | `lsp_file_operations` | `false` | nvim-lsp-file-operations: renaming or moving a file in neo-tree updates imports through the language server |
 | `overseer` | `false` | overseer.nvim: run and build tasks (`<leader>R`, `:CodeArtRun`, `:CodeArtBuild`; see [Running and building](Running-and-building)) |
+| `schemastore` | `false` | SchemaStore.nvim: JSON schemas for jsonls when the `web` pack is on |
 | `flash` | `false` | flash.nvim, when the editing extra is on (`s` / `S`; see [Extras](Extras)) |
 | `treesitter_textobjects` | `false` | nvim-treesitter-textobjects, when the editing extra is on |
 | `grug_far` | `false` | grug-far.nvim, when the editing extra is on (`<leader>fr`) |
@@ -433,6 +438,7 @@ These keys are CodeArt's own:
 | `:CodeArtMigrateSettings` | Move a 2.7 `codeart_settings.lua` and `languages/` into `user/` (done on start too), or copy edits from the legacy `lua/user_settings.lua` into `user/settings.lua` |
 | `:CodeArtTransparent` | Clear the background of the main highlight groups (transparent terminal background) |
 | `:CodeArtTest [nearest\|file\|project\|last\|debug\|summary\|output\|panel\|watch\|stop]` | Run tests with neotest (default: the nearest test). See [Testing](Testing) |
+| `:CodeArtProjects` | Pick a recent project: change to its folder, then load its session or find a file. See [Projects](#projects) |
 | `:CodeArtSession [load\|save\|pick\|delete]` | Sessions for the current folder (default: load). Only when `config.sessions.enabled` is `true` |
 | `:CodeArtRun [last\|pick\|build\|list\|quickfix\|stop]` | Run a project task (default: rerun the last one, or pick one). See [Running and building](Running-and-building) |
 | `:CodeArtBuild` | Run the project's build task |
