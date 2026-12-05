@@ -44,7 +44,7 @@ CodeArt کارهای (task) پروژهٔ شما را با [overseer.nvim](https:
 |------|--------|-------|
 | `cpp` | `CMakeLists.txt` (بیرونی‌ترین) | `cmake build` (اول `build/` را با `compile_commands.json` برای clangd پیکربندی می‌کند)، `cmake configure`، `ctest`، `cmake clean` |
 | `cpp` | فایل `.c` / `.cpp` بیرون از پروژهٔ CMake یا Make | `build and run <file>` (`cc` / `c++` یا gcc / clang) |
-| `csharp` | `*.sln`، `*.slnx`، `*.csproj` | `dotnet build`، `dotnet run` (کنار یک `.csproj`)، `dotnet test`، `dotnet clean` |
+| `csharp` | `*.sln`، `*.slnx`، `*.csproj` | `dotnet build`، `dotnet run` و `dotnet watch` (کنار یک `.csproj`؛ `watch` برنامه‌های ASP.NET و Blazor را با هر ذخیره دوباره بارگذاری می‌کند)، `dotnet test`، `dotnet clean` |
 | `java` | `pom.xml` | `mvn compile`، `mvn package`، `mvn test`، `mvn clean` (اگر پروژه `./mvnw` داشته باشد با آن) |
 | `java` | `settings.gradle(.kts)`، `build.gradle(.kts)`، `gradlew` | `gradle build`، `gradle run`، `gradle test`، `gradle clean` (اگر پروژه `./gradlew` داشته باشد با آن) |
 | `java` | فایل `.java` بیرون از پروژهٔ Maven یا Gradle | `java <file>` |
@@ -58,10 +58,11 @@ CodeArt کارهای (task) پروژهٔ شما را با [overseer.nvim](https:
 | `docker` | `Dockerfile`؛ `compose.yaml` / `docker-compose.yml` | `docker build`، `hadolint Dockerfile`؛ `docker compose up`، `docker compose down` |
 | `markdown` | `mkdocs.yml` یا `zensical.toml`؛ فایل `.md` | `mkdocs build`، `mkdocs serve` (فقط با `mkdocs.yml`)؛ `zensical build`، `zensical serve`؛ `pandoc <file> to HTML` |
 | `toml` | فایل `.toml`؛ `taplo.toml` | `taplo check <file>`؛ `taplo fmt --check` |
-| `yaml` | فایل `.yaml`؛ `.github/workflows/` | `yamllint <file>`؛ `actionlint` |
+| `yaml` | فایل `.yaml`؛ `.github/workflows/`؛ `Chart.yaml` | `yamllint <file>`؛ `actionlint`؛ `helm lint`، `helm template` |
 | `sql` | فایل `.sql` | `sqruff lint <file>`، `sqlite3 :memory: < <file>`؛ اگر `$DATABASE_URL` یا `$PGDATABASE` تعریف شده باشد `psql -f <file>` |
 | `php` | فایل `.php`؛ `composer.json`، `phpunit.xml`، `phpstan.neon`، `artisan` | `php <file>`؛ `composer install`، `phpunit` و `phpstan analyse` (از `vendor/bin`)، `php artisan serve` |
 | `zig` | `build.zig`؛ فایل `.zig` | `zig build`، `zig build run`، `zig build test`؛ `zig run <file>` (بیرون از پروژهٔ `build.zig`)، `zig test <file>` |
+| `swift` | `Package.swift`؛ فایل `.swift` | `swift build`، `swift run`، `swift test`؛ `swift <file>` (بیرون از package) |
 | `ruby` | فایل `.rb`؛ `Gemfile`، `.rspec`، `bin/rails` | `ruby <file>`؛ `bundle install`، `rspec` (در پروژهٔ Bundler با `bundle exec`)، `rails server`. کارهای Rakefile را خود overseer می‌آورد |
 | `kotlin` | فایل `.kt` / `.kts` بیرون از پروژهٔ Gradle یا Maven | `kotlinc <file>` (کامپایل و اجرا؛ فایل `.kts` به شکل اسکریپت اجرا می‌شود). پروژه‌های Gradle و Maven کارهای بستهٔ `java` را می‌گیرند |
 | `terraform` | پوشه‌ای با فایل‌های `.tf` | `terraform init`، `terraform validate`، `terraform plan`، `terraform fmt -check -recursive` (اگر فقط OpenTofu نصب باشد با `tofu`) |

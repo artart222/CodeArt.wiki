@@ -28,17 +28,18 @@ Neovim را دوباره باز کنید. ابزارها و پارسرهای ن�
 |------|-----------|----------|------|--------|-------------------|
 | `lua` | lua_ls | stylua ¹ | lua_ls | local-lua-debugger | برای دیباگ: Node.js و luajit (یا lua 5.1 تا 5.4) |
 | `python` | basedpyright و ruff | ruff format | ruff (سرور) | debugpy | Python |
-| `web` | vtsls، html، cssls، jsonls، eslint | prettier ² | eslint (سرور) | js-debug (Node.js) | Node.js / npm |
+| `web` | vtsls، html، cssls، jsonls، eslint | prettier ² | eslint (سرور) | js-debug (Node.js و Chrome) | Node.js / npm |
 | `go` | gopls | goimports و gofumpt | gopls | delve | Go |
 | `rust` | rust_analyzer (با rustaceanvim ⁵) | rustfmt ³ | rust-analyzer | codelldb | cargo (rustup) |
 | `cpp` | clangd | clang-format ⁴ | clangd (clang-tidy) | codelldb | Python برای clang-format |
-| `java` | jdtls | jdtls | jdtls | java-debug (از طریق jdtls) | Java 25 به بالا (jdtls فعلی) و Python برای اجرای jdtls |
+| `java` | jdtls (با [nvim-jdtls و Lombok](#java)) | jdtls | jdtls | java-debug (از طریق jdtls) | Java 25 به بالا (jdtls فعلی) و Python برای اجرای jdtls |
 | `bash` | bashls | shfmt | shellcheck (از طریق bashls) | bash-debug-adapter | Node.js / npm |
 | `markdown` | marksman | – | markdownlint-cli2 | – | Node.js / npm برای lint |
-| `yaml` | yamlls | yamlls | yamlls (schema) | – | Node.js / npm |
+| `yaml` | yamlls، helm_ls ([چارت‌های Helm](#helm)) | yamlls | yamlls (schema) | – | Node.js / npm؛ helm برای کارهای چارت |
 | `toml` | taplo | taplo | taplo | – | – |
 | `docker` | dockerls و docker_compose_language_service | – | hadolint | – | Node.js / npm |
-| `csharp` | roslyn_ls | csharpier | roslyn_ls | netcoredbg | .NET SDK (dotnet) |
+| `csharp` | roslyn_ls (با [`razor`](#csharp) از راه roslyn.nvim) | csharpier | roslyn_ls | netcoredbg | .NET SDK (dotnet)؛ Node.js / npm برای markup فایل‌های Razor |
+| `swift` | sourcekit ([sourcekit-lsp، از toolchain](#swift)) | swift format (Swift 6 به بعد) | sourcekit (کامپایلر) | lldb-dap از toolchain، وگرنه codelldb | Swift: در macOS برنامهٔ Xcode یا Command Line Tools، جاهای دیگر [swift.org](https://www.swift.org/install/) (از Mason فقط codelldb نصب می‌شود) |
 | `sql` | sqls و sqruff | sqruff ⁶ | sqruff (سرور) | – | Go برای sqls |
 | `php` | phpactor | pint یا php-cs-fixer ⁷ | phpactor | php-debug-adapter (Xdebug) | PHP؛ Node.js برای دیباگر |
 | `zig` | zls | zig fmt | zls | codelldb | Zig (نسخهٔ zls باید با آن جور باشد) |
@@ -94,6 +95,7 @@ Neovim را دوباره باز کنید. ابزارها و پارسرهای ن�
 | `latex`، `typst`، `bibtex` | `tex` |
 | `nixos` | `nix` |
 | `ex`، `exs`، `phoenix`، `heex` | `elixir` |
+| `swiftui` | `swift` |
 
 ## دستور :CodeArtLanguages
 
@@ -110,6 +112,85 @@ M.config = {
 ```
 
 نصب پس‌زمینه فقط وقتی Neovim رابط کاربری دارد اجرا می‌شود؛ در اجرای headless و اسکریپت‌ها (مثل CI) هیچ چیزی نصب نمی‌شود.
+
+### گزینه‌های بسته‌ها {#pack-options}
+
+بعضی بسته‌ها گزینه دارند. این گزینه‌ها در `config.language_packs` و در جدولی هم‌نام بسته قرار می‌گیرند:
+
+```lua
+M.config = {
+  language_packs = {
+    web = { chrome_url = "http://localhost:3000" },
+  },
+}
+```
+
+| گزینه | پیش‌فرض | کارش |
+|-------|---------|------|
+| `web.chrome_url` | `"http://localhost:5173"` | صفحه‌ای که **Launch Chrome against localhost** باز می‌کند ([دیباگ](fa-Debugging#front-ends-in-chrome) را ببینید) |
+| `csharp.razor` | `false` | Razor و Blazor (`.razor`، `.cshtml`) از راه roslyn.nvim ([C# و .NET](#csharp) را ببینید) |
+| `csharp.easy_dotnet` | `false` | easy-dotnet.nvim و دستور `:Dotnet` آن ([C# و .NET](#csharp) را ببینید) |
+
+اگر نام گزینه‌ای را اشتباه بنویسید، مثل هر تنظیم دیگر بعد از شروع و در `:checkhealth codeart` گزارش می‌شود.
+
+### C# و .NET {#csharp}
+
+بستهٔ `csharp` سرور roslyn_ls را اجرا می‌کند (`roslyn-language-server` از Mason، همان سرور افزونهٔ C# در VS Code)، با CSharpier قالب‌بندی می‌کند و با netcoredbg دیباگ می‌کند ([دیباگ](fa-Debugging#net) را ببینید). فایل‌های `.razor` و `.cshtml` در هر حال با پارسر treesitter به نام `razor` رنگ‌آمیزی می‌شوند. دو گزینه امکانات بیشتری اضافه می‌کنند:
+
+```lua
+M.config = {
+  language_packs = {
+    csharp = { razor = true, easy_dotnet = true },
+  },
+}
+```
+
+**`razor = true`: Razor و Blazor.** در این حالت [roslyn.nvim](https://github.com/seblyng/roslyn.nvim) به جای CodeArt سرور Roslyn را برای فایل‌های `.cs`، `.razor` و `.cshtml` اجرا می‌کند (روش «cohosting»: یک سرور برای C# و Razor). بخش‌های HTML فایل‌های Razor را به سرور html می‌فرستد (`html-lsp` از Mason که همراه بسته نصب می‌شود و npm لازم دارد)، پس markup هم تکمیل خودکار و hover دارد. امکانات دیگرش: `:Roslyn target` وقتی یک پوشه چند solution دارد یکی را انتخاب می‌کند، و فایل‌های source-generated هم باز می‌شوند. گزینه‌هایش در `config.roslyn` قرار می‌گیرند.
+
+Razor به سرور Roslyn نسخهٔ 5.12.0-1.26453.19 یا تازه‌تر نیاز دارد. اگر `roslyn-language-server` در Mason قدیمی‌تر است (`:Mason` نسخه را نشان می‌دهد) و فایل‌های Razor تکمیل خودکار ندارند، نسخهٔ فعلی را به شکل یک ابزار .NET نصب کنید؛ CodeArt از آن به جای نسخهٔ Mason استفاده می‌کند:
+
+```sh
+dotnet tool install -g roslyn-language-server --prerelease --source https://pkgs.dev.azure.com/azure-public/vside/_packaging/vs-impl/nuget/v3/index.json
+```
+
+(با `dotnet tool update -g ...` و همین آرگومان‌ها به‌روز می‌شود.) فایل‌های C# با سرور Mason هم در هر حال کار می‌کنند.
+
+**`easy_dotnet = true`: [easy-dotnet.nvim](https://github.com/GustavEikaas/easy-dotnet.nvim).** دستور `:Dotnet` را برای کارهای solution explorer یک IDE اضافه می‌کند: `:Dotnet run`، `watch`، `build`، `test` و `debug` با انتخاب پروژه و launch profile، `:Dotnet add package` (جستجو در NuGet)، `:Dotnet outdated`، `:Dotnet new` (پروژه و فایل از روی قالب)، `:Dotnet secrets`، ارجاع‌های solution و پروژه، و تکمیل خودکار پکیج‌ها در `.csproj`. به سرور خودش نیاز دارد که یک ابزار .NET است: `dotnet tool install -g EasyDotnet` (اگر نصب نباشد، easy-dotnet اولین بار که بارگذاری شود خودش آن را نصب می‌کند). فقط وقتی `dotnet` روی PATH باشد بارگذاری می‌شود.
+
+CodeArt سرور زبان خودش را نگه می‌دارد (Roslyn داخلی easy-dotnet خاموش است تا خطاها دو بار گزارش نشوند) و adapter نئوتست خودش را هم (`<leader>T`)؛ اجراکنندهٔ تست easy-dotnet با `:Dotnet testrunner` باز می‌شود. گزینه‌هایش در `config.easy_dotnet` قرار می‌گیرند. اگر می‌خواهید easy-dotnet خودش Roslyn را اجرا کند، `config.easy_dotnet = { lsp = { enabled = true } }` را بگذارید و سرور CodeArt را با `vim.lsp.enable("roslyn_ls", false)` در `config.lsp` خاموش کنید (بدون `razor`).
+
+### Java {#java}
+
+بستهٔ `java` سرور jdtls را همراه [nvim-jdtls](https://github.com/mfussenegger/nvim-jdtls) در سمت کلاینت اجرا می‌کند، پس تولید کد و refactorهای jdtls مثل VS Code کار می‌کنند. در یک فایل Java:
+
+| کلید | کارش |
+|------|------|
+| `<leader>ljo` | مرتب کردن importها (اگر یک نام در چند پکیج باشد می‌پرسد) |
+| `<leader>ljg` | تولید کد: getter و setter، constructor، `toString()`، `hashCode()` و `equals()`، override یا پیاده‌سازی متدها، افزودن importهای جاافتاده |
+| `<leader>ljr` | منوی refactor (code actionهایی که jdtls روی مکان‌نما پیشنهاد می‌دهد: inline، تبدیل، جابه‌جایی و ...) |
+| `<leader>ljv` | استخراج متغیر (در حالت normal عبارت زیر مکان‌نما، در حالت visual متن انتخاب‌شده) |
+| `<leader>ljV` | استخراج متغیر و جایگزینی همهٔ تکرارها |
+| `<leader>ljc` | استخراج ثابت |
+| `<leader>ljm` | استخراج متد (اول خط‌ها را انتخاب کنید) |
+| `<leader>ljs` | رفتن به پیاده‌سازی متد در کلاس پدر |
+
+همین کارها در منوی code action (`<leader>la`) هم هستند. بعضی از آن‌ها اول سؤال می‌پرسند، مثلاً کدام فیلدها در `toString()` بیایند یا کدام `List` import شود.
+
+**Lombok:** بستهٔ jdtls در Mason فایل `lombok.jar` را همراه دارد و CodeArt سرور jdtls را با آن به شکل `-javaagent` اجرا می‌کند؛ پس `@Getter`، `@Builder`، `@Data` و بقیه شناخته می‌شوند: خطای اشتباه «method undefined» نمی‌بینید و تکمیل خودکار متدهای تولیدشده را می‌شناسد. پروژهٔ شما همچنان باید Lombok را به‌عنوان وابستگی داشته باشد (`provided` در Maven، `compileOnly` و `annotationProcessor` در Gradle). گزینه‌های JVM اضافه برای jdtls در `$JDTLS_JVM_ARGS` قرار می‌گیرند، مثل nvim-lspconfig.
+
+jdtls برای اجرا Java نسخهٔ 25 یا تازه‌تر می‌خواهد (پروژه‌هایتان می‌توانند نسخه‌های قدیمی‌تر Java را هدف بگیرند).
+
+### Swift {#swift}
+
+بستهٔ `swift` از ابزارهای toolchain خود Swift استفاده می‌کند، پس اول Swift را نصب کنید: در macOS برنامهٔ Xcode یا Command Line Tools (`xcode-select --install`)، در Linux و Windows از [swift.org](https://www.swift.org/install/) (swiftly). سرور sourcekit-lsp از PATH اجرا می‌شود (اگر فقط Xcode آن را داشته باشد، از راه `xcrun`) و فقط برای فایل‌های Swift؛ C، C++ و Objective-C همچنان با clangd از بستهٔ `cpp` هستند. قالب‌بندی با `swift format` است که از Swift 6 بخشی از toolchain است (برای Swift قدیمی‌تر، `swift = { "swift_format" }` را در `config.conform.formatters_by_ft` بگذارید و swift-format را نصب کنید). دیباگ با `lldb-dap` همان toolchain است که نوع‌های Swift را بهتر از همه می‌شناسد؛ اگر toolchain آن را نداشته باشد، codelldb از Mason.
+
+sourcekit-lsp در یک Swift package (`Package.swift`) بهترین کار را می‌کند: یک بار `swift build` بزنید تا package و وابستگی‌هایش را index کند. برای پروژهٔ Xcode (`.xcodeproj`) برنامهٔ [xcode-build-server](https://github.com/SolaWing/xcode-build-server) را نصب کنید و در پروژه `xcode-build-server config` را اجرا کنید تا فایل `buildServer.json` که sourcekit-lsp می‌خواند ساخته شود. `<leader>R` در یک package گزینه‌های `swift build`، `swift run` و `swift test` و برای یک اسکریپت `swift <file>` را پیشنهاد می‌دهد.
+
+### چارت‌های Helm {#helm}
+
+بستهٔ `yaml` چارت‌های Helm را می‌شناسد: فایل‌های `.yaml` و `.tpl` داخل پوشهٔ `templates/` یک چارت (پوشه‌ای کنار `Chart.yaml`) و فایل `NOTES.txt` آن، به جای `yaml` نوع فایل `helm` می‌گیرند. در این فایل‌ها [helm_ls](https://github.com/mrjosh/helm-ls) عبارت‌های `{{ .Values.* }}`، `.Release`، `.Chart` و توابع قالب را تکمیل و بررسی می‌کند، توضیح hover و رفتن به تعریف در `values.yaml` دارد، و parser درخت‌نحو `helm` نحو قالب را رنگ‌آمیزی می‌کند. yamlls روی فایل‌های YAML ساده (`values.yaml`، `Chart.yaml`) می‌ماند، چون قالب‌های Go در آن فقط خطای اشتباه می‌سازند؛ helm_ls برای بخش‌های YAML یک قالب خودش yamlls را اجرا می‌کند.
+
+`<leader>R` در یک چارت `helm lint` و `helm template .` را پیشنهاد می‌دهد؛ هر دو به برنامهٔ `helm` روی PATH نیاز دارند.
 
 ## تنظیمات شما اولویت دارند
 

@@ -44,7 +44,7 @@ Every [language pack](Language-packs) adds templates of its own (the pack's `run
 |------|-------------|-------|
 | `cpp` | `CMakeLists.txt` (the outermost one) | `cmake build` (configures `build/` first, with `compile_commands.json` for clangd), `cmake configure`, `ctest`, `cmake clean` |
 | `cpp` | a `.c` / `.cpp` file outside a CMake or Make project | `build and run <file>` (`cc` / `c++`, or gcc / clang) |
-| `csharp` | `*.sln`, `*.slnx`, `*.csproj` | `dotnet build`, `dotnet run` (next to a `.csproj`), `dotnet test`, `dotnet clean` |
+| `csharp` | `*.sln`, `*.slnx`, `*.csproj` | `dotnet build`, `dotnet run` and `dotnet watch` (next to a `.csproj`; `watch` reloads ASP.NET and Blazor apps on save), `dotnet test`, `dotnet clean` |
 | `java` | `pom.xml` | `mvn compile`, `mvn package`, `mvn test`, `mvn clean` (`./mvnw` when the project has it) |
 | `java` | `settings.gradle(.kts)`, `build.gradle(.kts)`, `gradlew` | `gradle build`, `gradle run`, `gradle test`, `gradle clean` (`./gradlew` when the project has it) |
 | `java` | a `.java` file outside a Maven or Gradle project | `java <file>` |
@@ -58,10 +58,11 @@ Every [language pack](Language-packs) adds templates of its own (the pack's `run
 | `docker` | `Dockerfile`; `compose.yaml` / `docker-compose.yml` | `docker build`, `hadolint Dockerfile`; `docker compose up`, `docker compose down` |
 | `markdown` | `mkdocs.yml` or `zensical.toml`; a `.md` file | `mkdocs build`, `mkdocs serve` (only with `mkdocs.yml`); `zensical build`, `zensical serve`; `pandoc <file> to HTML` |
 | `toml` | a `.toml` file; `taplo.toml` | `taplo check <file>`; `taplo fmt --check` |
-| `yaml` | a `.yaml` file; `.github/workflows/` | `yamllint <file>`; `actionlint` |
+| `yaml` | a `.yaml` file; `.github/workflows/`; `Chart.yaml` | `yamllint <file>`; `actionlint`; `helm lint`, `helm template` |
 | `sql` | a `.sql` file | `sqruff lint <file>`, `sqlite3 :memory: < <file>`; `psql -f <file>` when `$DATABASE_URL` or `$PGDATABASE` is set |
 | `php` | a `.php` file; `composer.json`, `phpunit.xml`, `phpstan.neon`, `artisan` | `php <file>`; `composer install`, `phpunit` and `phpstan analyse` (from `vendor/bin`), `php artisan serve` |
 | `zig` | `build.zig`; a `.zig` file | `zig build`, `zig build run`, `zig build test`; `zig run <file>` (outside a `build.zig` project), `zig test <file>` |
+| `swift` | `Package.swift`; a `.swift` file | `swift build`, `swift run`, `swift test`; `swift <file>` (outside a package) |
 | `ruby` | a `.rb` file; `Gemfile`, `.rspec`, `bin/rails` | `ruby <file>`; `bundle install`, `rspec` (with `bundle exec` in a Bundler project), `rails server`. Rakefile tasks come from overseer |
 | `kotlin` | a `.kt` / `.kts` file outside a Gradle or Maven project | `kotlinc <file>` (compiles and runs; a `.kts` file runs as a script). Gradle and Maven projects get the `java` pack's tasks |
 | `terraform` | a folder with `.tf` files | `terraform init`, `terraform validate`, `terraform plan`, `terraform fmt -check -recursive` (with `tofu` when only OpenTofu is installed) |

@@ -23,16 +23,17 @@ Before 2.7 the function keys only worked after the key map plugin had loaded; no
 | Pack | Adapter | Launch configurations |
 |------|---------|-----------------------|
 | `python` | debugpy | Launch file; Launch file with arguments. Uses `$VIRTUAL_ENV`, `$CONDA_PREFIX`, `./.venv` or `./venv` when there is one |
-| `web` | js-debug (`pwa-node`, also answers to `node`) | Launch file (Node.js); Attach to a Node.js process |
+| `web` | js-debug (`pwa-node` and `pwa-chrome`, also answer to `node` and `chrome`) | Launch file (Node.js); Attach to a Node.js process; Launch Chrome against localhost; Attach to Chrome (port 9222). `.vue` files get the two Chrome ones (turn on `web` with `vue`). See [Front ends in Chrome](#front-ends-in-chrome) |
 | `lua` | local-lua-debugger | Launch file (Lua), run with luajit (or lua) |
 | `go` | delve | Debug package; Debug file; Debug test (package) |
 | `rust` | codelldb | Launch: asks for the program (`target/debug/...`). Run `cargo build` first. `:RustLsp debuggables` (rustaceanvim) lists the binaries and tests to debug without asking for a path |
 | `cpp` | codelldb | Launch executable: asks for the program. Build with `-g` |
 | `java` | java-debug through jdtls | Launch main class (jdtls finds the main class and class path). Open a `.java` file first so jdtls is running |
 | `bash` | bash-debug-adapter | Launch file (set up by mason-nvim-dap) |
-| `csharp` | netcoredbg | Launch: asks for the `.dll` (set up by mason-nvim-dap). Run `dotnet build` first |
+| `csharp` | netcoredbg | NetCoreDbg: Launch: asks for the `.dll` (set up by mason-nvim-dap). Run `dotnet build` first. See [.NET](#net) |
 | `php` | php-debug-adapter (Xdebug) | Listen for Xdebug (port 9003); Launch file (Xdebug). Needs the Xdebug extension in your PHP |
 | `zig` | codelldb | Launch executable: asks for the program (`zig-out/bin/...`). Run `zig build` first |
+| `swift` | lldb-dap (the toolchain's; codelldb when there is none) | Launch executable: asks for the program (`.build/debug/...`). Run `swift build` first |
 | `ruby` | rdbg (the debug gem) | Launch file; Launch file with bundle exec; RSpec current file; Attach to rdbg (port 12345, for `rdbg --open --port 12345`) |
 | `kotlin` | kotlin-debug-adapter | Launch main class (asks for it, for example `com.example.AppKt`); Attach (port 5005). Build with Gradle or Maven first |
 | `powershell` | PowerShell Editor Services | Launch file; Launch file with arguments |
@@ -40,6 +41,61 @@ Before 2.7 the function keys only worked after the key map plugin had loaded; no
 | `elixir` | ElixirLS's debug adapter (`mix_task`) | mix test; mix run |
 
 [mason-nvim-dap](https://github.com/jay-babu/mason-nvim-dap.nvim) sets up adapters it knows about first (debugpy, delve, codelldb, bash, netcoredbg, php, kotlin, dart and elixir); a pack then only adds what is still missing.
+
+## Front ends in Chrome
+
+The `web` pack also debugs JavaScript and TypeScript that runs in the browser (React, Vue, Svelte, plain pages, ...) with the same js-debug adapter, so there is nothing more to install. You need Google Chrome (or Chromium); js-debug finds it on its own.
+
+1. Start your dev server as usual (`npm run dev`, or the `npm` task in `<leader>R`).
+2. Set a breakpoint in a `.ts`, `.tsx`, `.js`, `.jsx` or `.vue` file and press `<F5>`.
+3. Pick **Launch Chrome against localhost**. CodeArt opens a new Chrome window on the dev server's page and stops at your breakpoints. Source maps from Vite, webpack and the like map the bundled code back to your files; `webRoot` is the project folder.
+
+**Launch Chrome against localhost** opens `http://localhost:5173` (Vite's dev server) by default. For Create React App, Next.js or another port, set the page in `user/settings.lua`:
+
+```lua
+M.config = {
+  language_packs = {
+    web = { chrome_url = "http://localhost:3000" },
+  },
+}
+```
+
+**Attach to Chrome (port 9222)** connects to a Chrome you started yourself with remote debugging on, for example `google-chrome --remote-debugging-port=9222 --user-data-dir=/tmp/chrome-debug` (on macOS: `open -a "Google Chrome" --args --remote-debugging-port=9222 --user-data-dir=/tmp/chrome-debug`). Use it to debug in a browser window that keeps its tabs and logins between sessions.
+
+For Microsoft Edge or another browser, or a different page per project, put a configuration in `.vscode/launch.json` with `"type": "chrome"` (or `"pwa-chrome"`) and `"runtimeExecutable"` set to the browser; CodeArt reads it like VS Code does.
+
+## .NET {#net}
+
+The `csharp` pack debugs with [netcoredbg](https://github.com/Samsung/netcoredbg) (Samsung's open-source .NET debugger; Microsoft's vsdbg is licensed for Visual Studio and VS Code only). mason-nvim-dap registers it as the `coreclr` adapter with one configuration, **NetCoreDbg: Launch**:
+
+1. Build with debug symbols: `dotnet build` (the default Debug configuration), or `<leader>Rb` / `:CodeArtBuild`.
+2. Set a breakpoint in a `.cs` file and press `<F5>`.
+3. Pick **NetCoreDbg: Launch** and give the path of the built program, for example `bin/Debug/net8.0/MyApp.dll` (the `.dll`, not the native launcher).
+
+To build first on every run, and to set arguments, environment variables or the working directory, use a `.vscode/launch.json`:
+
+```json
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "coreclr",
+      "request": "launch",
+      "name": "Build and debug MyApp",
+      "program": "${workspaceFolder}/bin/Debug/net8.0/MyApp.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "env": { "ASPNETCORE_ENVIRONMENT": "Development" },
+      "preLaunchTask": "${defaultBuildTask}"
+    }
+  ]
+}
+```
+
+- **A single test:** put the cursor in it and press `<leader>Td`; neotest-vstest runs it under netcoredbg.
+- **ASP.NET Core and Blazor Server** run as normal .NET processes, so they debug the same way (set `ASPNETCORE_ENVIRONMENT` as above). **Blazor WebAssembly** code runs in the browser, which netcoredbg cannot reach.
+- **With [`easy_dotnet`](Language-packs#csharp)**, `:Dotnet debug` picks the project and launch profile (`Properties/launchSettings.json`), builds it and starts the debugger for you; easy-dotnet also adds its own entry to the `cs` configurations.
+- **macOS:** Mason's netcoredbg download has been broken upstream at times; install it from your package manager and it is picked up from PATH. On Apple silicon, use an arm64 build of netcoredbg with an arm64 .NET SDK.
 
 ## Your own launch configurations
 
