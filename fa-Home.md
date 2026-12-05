@@ -39,7 +39,7 @@ powershell.exe -executionpolicy bypass -file $HOME\AppData\Local\nvim\installer\
 - **LSP آماده:** [mason.nvim](https://github.com/mason-org/mason.nvim) سرورهای زبان را نصب می‌کند (`:LspInstall <server>`)، [blink.cmp](https://github.com/saghen/blink.cmp) تکمیل خودکار و راهنمای امضای تابع را نشان می‌دهد و یک راهنمای کوچک در انتهای خط، پارامتری را که در حال نوشتنش هستید مشخص می‌کند.
 - **اجرای تست‌ها:** [neotest](https://github.com/nvim-neotest/neotest) با یک adapter برای هر بستهٔ زبان؛ اجرای نزدیک‌ترین تست، فایل یا کل پروژه و دیباگ یک تست (`<leader>T`). صفحهٔ [اجرای تست‌ها](fa-Testing).
 - **اجرا و ساخت پروژه:** [overseer.nvim](https://github.com/stevearc/overseer.nvim) کارهای Makefile، npm، Cargo، Go و VS Code را اجرا می‌کند (`<leader>R`، `:CodeArtBuild`). صفحهٔ [اجرا و ساخت پروژه](fa-Running-and-building).
-- **افزونه‌های اختیاری:** گروه‌های editing (flash، text objectها، grug-far) و git (diffview-plus)، به‌طور پیش‌فرض خاموش. صفحهٔ [افزونه‌های اختیاری](fa-Extras).
+- **افزونه‌های اختیاری:** گروه‌های editing (flash، text objectها، grug-far)، git (diffview-plus) و notebooks (اجرای نوت‌بوک‌های Jupyter)، به‌طور پیش‌فرض خاموش. صفحه‌های [افزونه‌های اختیاری](fa-Extras) و [نوت‌بوک‌ها](fa-Notebooks).
 - **قالب‌بندی و lint:** [conform.nvim](https://github.com/stevearc/conform.nvim) (قالب‌بندی هنگام ذخیره، با LSP به‌عنوان جایگزین) و [nvim-lint](https://github.com/mfussenegger/nvim-lint).
 - **جست‌وجو:** [Telescope](https://github.com/nvim-telescope/telescope.nvim) یا picker افزونهٔ [snacks.nvim](https://github.com/folke/snacks.nvim)، به انتخاب خودتان (`config.picker`).
 - **مرور فایل‌ها:** [neo-tree](https://github.com/nvim-neo-tree/neo-tree.nvim)، [bufferline](https://github.com/akinsho/bufferline.nvim)، [which-key](https://github.com/folke/which-key.nvim) و یک داشبورد.
@@ -104,6 +104,7 @@ NVIM_APPNAME=codeart nvim
 - [کلیدهای میانبر](fa-Key-maps)
 - [اجرای تست‌ها](fa-Testing) و [اجرا و ساخت پروژه](fa-Running-and-building)
 - [افزونه‌های اختیاری](fa-Extras)
+- [نوت‌بوک‌ها](fa-Notebooks)
 - [آمدن از پیکربندی دیگر](fa-Coming-from-another-config): LunarVim، LazyVim، AstroNvim، NvChad و kickstart.nvim
 - [عیب‌یابی](fa-Troubleshooting-and-FAQ): `:checkhealth codeart` و خطاهای رایج
 - مستندات کامل به انگلیسی: [artart222.github.io/CodeArt](https://artart222.github.io/CodeArt/)
