@@ -42,7 +42,7 @@ Every [language pack](Language-packs) adds templates of its own (the pack's `run
 
 | Pack | Detected by | Tasks |
 |------|-------------|-------|
-| `cpp` | `CMakeLists.txt` (the outermost one) | `cmake build` (configures `build/` first, with `compile_commands.json` for clangd), `cmake configure`, `ctest`, `cmake clean` |
+| `cpp` | `CMakeLists.txt` (the outermost one) | `cmake build` (configures `build/` first, with `compile_commands.json` for clangd), `cmake configure`, `ctest`, `cmake clean`. Presets and targets: `<leader>m` ([CMake](Language-packs#cpp)) |
 | `cpp` | a `.c` / `.cpp` file outside a CMake or Make project | `build and run <file>` (`cc` / `c++`, or gcc / clang) |
 | `csharp` | `*.sln`, `*.slnx`, `*.csproj` | `dotnet build`, `dotnet run` and `dotnet watch` (next to a `.csproj`; `watch` reloads ASP.NET and Blazor apps on save), `dotnet test`, `dotnet clean` |
 | `java` | `pom.xml` | `mvn compile`, `mvn package`, `mvn test`, `mvn clean` (`./mvnw` when the project has it) |
@@ -70,7 +70,9 @@ Every [language pack](Language-packs) adds templates of its own (the pack's `run
 | `vue` | `package.json` with `vue-tsc` installed | `vue-tsc --noEmit`. The project's scripts (`vite`, `vite build`, ...) come from `package.json` |
 | `dart` | `pubspec.yaml`; a `.dart` file outside a project | `dart pub get`, `dart run`, `dart test`, `dart analyze` (the `flutter` ones when `pubspec.yaml` uses Flutter); `dart run <file>` |
 | `tex` | a `.tex` file; a `.typ` file | `latexmk -pdf <file>`, `latexmk -c` (`tectonic <file>` without latexmk); `typst compile <file>`, `typst watch <file>` (with the typst CLI) |
+| `clojure` | `project.clj`; `deps.edn`; a `.clj` / `.bb` / `.fnl` / `.lisp` file | `lein run`, `lein test`, `lein repl` (an nREPL for Conjure), `lein uberjar`; `clojure nREPL` (cider-nrepl for Conjure) in a `deps.edn` project; `clojure -M <file>` (outside a Leiningen project), `bb <file>`, `fennel <file>`, `sbcl --script <file>` |
 | `nix` | `flake.nix`; `default.nix`; a `.nix` file | `nix build`, `nix run`, `nix flake check`, `nix flake update`; `nix-build` (without a flake); `nix eval <file>` |
+| `r` | `DESCRIPTION` (an R package); an `.R` file; an `.Rmd` file | `R CMD INSTALL .`, `R CMD build .`, `testthat::test_local()` (with `tests/testthat`); `Rscript <file>`; `rmarkdown::render()` |
 | `elixir` | a `.exs` file, or a `.ex` file outside a Mix project | `elixir <file>`. Mix projects get every `mix` task (`mix test`, `mix phx.server`, ...) from overseer |
 
 A file task remembers its file: `<leader>Rr` reruns it even after you switch to another buffer.

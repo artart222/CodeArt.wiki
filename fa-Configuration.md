@@ -282,6 +282,7 @@ wk_add({
 | `:CodeArtTransparent` | شفاف کردن پس‌زمینه تا پس‌زمینهٔ ترمینال دیده شود |
 | `:CodeArtRun` | اجرای یک کار پروژه (`last`، `pick`، `build`، `list`، `quickfix`، `stop`؛ بدون آرگومان: آخرین کار یا انتخاب یکی). صفحهٔ [اجرا و ساخت پروژه](fa-Running-and-building) |
 | `:CodeArtBuild` | اجرای کار build پروژه |
+| `:CodeArtRazorSetup` | نصب یا به‌روزرسانی roslyn-language-server به شکل ابزار .NET برای Razor و Blazor، در پس‌زمینه، و بررسی نسخه‌اش. فقط با `language_packs.csharp.razor = true`. صفحهٔ [C# و .NET](fa-Language-packs#csharp) |
 | `:CodeArtTest` | اجرای تست‌ها با neotest (`nearest`، `file`، `project`، `last`، `debug`، `summary`، `output`، `panel`، `watch`، `stop`). صفحهٔ [اجرای تست‌ها](fa-Testing) |
 | `:CodeArtProjects` | انتخاب یک پروژهٔ اخیر: رفتن به پوشه‌اش و بار کردن جلسه یا جست‌وجوی فایل |
 | `:CodeArtSession` | جلسهٔ پوشهٔ فعلی (`load`، `save`، `pick`، `delete`)؛ فقط وقتی `config.sessions.enabled` روشن باشد |

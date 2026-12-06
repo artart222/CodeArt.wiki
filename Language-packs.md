@@ -29,14 +29,14 @@ Restart Neovim. Missing tools and parsers install in the background a moment aft
 | `web` | vtsls, html, cssls, jsonls, eslint | prettier ² | eslint (server) | js-debug (Node.js and Chrome) | Node.js / npm |
 | `go` | gopls | goimports, gofumpt | gopls | delve | Go |
 | `rust` | rust_analyzer (started by rustaceanvim ⁵) | rustfmt ³ | rust-analyzer (cargo check) | codelldb | cargo (rustup) |
-| `cpp` | clangd | clang-format ⁴ | clangd (clang-tidy) | codelldb | Python for clang-format |
+| `cpp` | clangd, neocmakelsp | clang-format ⁴ | clangd (clang-tidy) | codelldb | Python for clang-format |
 | `java` | jdtls (with [nvim-jdtls and Lombok](#java)) | jdtls | jdtls | java-debug (through jdtls) | Java 25+ (current jdtls), Python for the jdtls launcher |
 | `bash` | bashls | shfmt | shellcheck (through bashls) | bash-debug-adapter | Node.js / npm |
 | `markdown` | marksman | – | markdownlint-cli2 | – | Node.js / npm for the linter |
 | `yaml` | yamlls, helm_ls ([Helm charts](#helm)) | yamlls | yamlls (schemas) | – | Node.js / npm; helm for the chart tasks |
 | `toml` | taplo | taplo | taplo | – | – |
 | `docker` | dockerls, docker_compose_language_service | – | hadolint | – | Node.js / npm |
-| `csharp` | roslyn_ls (roslyn.nvim with [`razor`](#csharp)) | csharpier | roslyn_ls (analyzers) | netcoredbg | .NET SDK (dotnet); Node.js / npm for Razor markup |
+| `csharp` | roslyn_ls (roslyn.nvim with [`razor`](#csharp)) | csharpier | roslyn_ls (analyzers) | netcoredbg ([or sharpdbg](Debugging#sharpdbg)) | .NET SDK (dotnet); Node.js / npm for Razor markup |
 | `swift` | sourcekit ([sourcekit-lsp, from the toolchain](#swift)) | swift format (Swift 6+) | sourcekit (the compiler) | lldb-dap from the toolchain, else codelldb | Swift: Xcode or the Command Line Tools on macOS, [swift.org](https://www.swift.org/install/) elsewhere (nothing but codelldb comes from Mason) |
 | `sql` | sqls, sqruff | sqruff ⁶ | sqruff (server) | – | Go for sqls |
 | `php` | phpactor | pint or php-cs-fixer ⁷ | phpactor | php-debug-adapter (Xdebug) | PHP; Node.js for the debugger |
@@ -50,6 +50,8 @@ Restart Neovim. Missing tools and parsers install in the background a moment aft
 | `tex` | texlab, tinymist (Typst) | latexindent (through texlab), typstyle (through tinymist) | chktex (through texlab), tinymist | – | latexmk (TeX Live, MacTeX, MiKTeX) or Tectonic for LaTeX; nothing extra for Typst |
 | `nix` | nil_ls ⁸ | nixfmt ⁸ | nil_ls | – | Nix |
 | `elixir` | elixirls (ElixirLS) | mix format | elixirls (compiler, Dialyzer) | ElixirLS's debug adapter | Elixir (and Erlang/OTP) |
+| `r` | r_language_server (the R languageserver) | air ⁹, else styler (through the server) | lintr (through the server) | – | R (Mason builds the languageserver with it); make and a C compiler for [R.nvim](#r)'s console |
+| `clojure` | clojure_lsp ([clojure-lsp](#clojure)) | cljfmt (through clojure-lsp) | clj-kondo (through clojure-lsp) | – | The Clojure CLI or Leiningen (and a JDK) for the REPL and the tasks |
 
 1. Only in projects with a `stylua.toml` or `.stylua.toml`. Elsewhere lua_ls formats, so files outside your projects keep their style.
 2. A project's own prettier in `node_modules` wins over Mason's.
@@ -59,6 +61,7 @@ Restart Neovim. Missing tools and parsers install in the background a moment aft
 6. Only in projects with a `.sqruff` file (it sets the dialect and rules). sqls connects to the databases in its `config.yml` (see [sqls](https://github.com/sqls-server/sqls#configuration)); `:DBUI` (vim-dadbod-ui) browses a database and runs queries.
 7. Laravel Pint in projects with `pint.json` or `vendor/bin/pint`, php-cs-fixer in projects with `.php-cs-fixer.php` or `.php-cs-fixer.dist.php`. Elsewhere phpactor formats.
 8. nil and nixfmt come from Nix, not Mason (Mason builds nil with cargo, which needs Nix too, and has nixfmt for Linux x64 only): `nix profile install nixpkgs#nil nixpkgs#nixfmt`. They are used from PATH; `:CodeArtLanguages install` installs nothing for this pack.
+9. Only in projects with an `air.toml` or `.air.toml`. Elsewhere the R languageserver formats with styler (the tidyverse style).
 
 These packs also bring a test adapter for [neotest](Testing): `lua` (neotest-plenary), `python` (neotest-python), `go` (neotest-golang), `web` (neotest-jest and neotest-vitest), `rust` (rustaceanvim), `cpp` (neotest-ctest), `java` (neotest-java), `csharp` (neotest-vstest), `php` (neotest-phpunit), `ruby` (neotest-rspec), `dart` (neotest-dart), `elixir` (neotest-elixir). See [Testing](Testing#per-language).
 
@@ -96,6 +99,8 @@ Mason's netcoredbg download for macOS has been broken upstream at times; if it f
 | `nixos` | `nix` |
 | `ex`, `exs`, `phoenix`, `heex` | `elixir` |
 | `swiftui` | `swift` |
+| `rlang`, `rstats`, `rmd`, `rmarkdown` | `r` |
+| `clj`, `cljs`, `clojurescript`, `edn`, `bb`, `babashka`, `lisp`, `commonlisp`, `fennel`, `fnl` | `clojure` |
 
 ## :CodeArtLanguages
 
@@ -130,12 +135,47 @@ M.config = {
 | `web.chrome_url` | `"http://localhost:5173"` | The page **Launch Chrome against localhost** opens (see [Debugging](Debugging#front-ends-in-chrome)) |
 | `csharp.razor` | `false` | Razor and Blazor (`.razor`, `.cshtml`) through roslyn.nvim (see [C# and .NET](#csharp)) |
 | `csharp.easy_dotnet` | `false` | easy-dotnet.nvim and its `:Dotnet` command (see [C# and .NET](#csharp)) |
+| `cpp.cmake` | `true` | cmake-tools.nvim in CMake projects: presets, targets, `<leader>m` (see [C, C++ and CMake](#cpp)) |
+| `csharp.debugger` | `"netcoredbg"` | `"sharpdbg"` debugs .NET with [SharpDbg](https://github.com/MattParkerDev/sharpdbg) instead of netcoredbg (see [.NET debugging](Debugging#net)) |
+| `csharp.netcoredbg_arm64` | `true` | Apple silicon: Samsung's arm64 netcoredbg instead of Mason's Intel build (see [.NET debugging](Debugging#net)) |
+| `r.r_nvim` | `true` | R.nvim, the R console (see [R](#r)) |
+| `clojure.conjure` | `true` | Conjure, the REPL client for the Lisps (see [Clojure and Lisps](#clojure)) |
+| `clojure.paredit` | `true` | nvim-paredit, structural editing for the Lisps (see [Clojure and Lisps](#clojure)) |
 
 A misspelled option is reported after startup and in `:checkhealth codeart`, like any other setting.
 
+### C, C++ and CMake {#cpp}
+
+The `cpp` pack runs clangd for C, C++, Objective-C and CUDA, codelldb for debugging, and clang-format in projects with a `.clang-format` file (clangd formats the rest). `CMakeLists.txt` and `*.cmake` files get [neocmakelsp](https://github.com/neocmakelsp/neocmakelsp) (completion, go to definition, diagnostics) and the tree-sitter `cmake` parser.
+
+**CMake projects.** When the working directory has a `CMakeLists.txt` and `cmake` is on PATH, opening a C, C++ or CMake file loads [cmake-tools.nvim](https://github.com/Civitasv/cmake-tools.nvim) and adds these keys in those buffers:
+
+| Keys | Action |
+|------|--------|
+| `<leader>mg` | Configure (generate) |
+| `<leader>mb` | Build the build target |
+| `<leader>mr` | Run the launch target (in a terminal) |
+| `<leader>md` | Debug the launch target (codelldb) |
+| `<leader>mt` / `<leader>ml` | Pick the build target / the launch target |
+| `<leader>mp` / `<leader>mP` | Pick the configure preset / the build preset |
+| `<leader>my` | Pick the build type (Debug, Release, ...) |
+| `<leader>mk` | Pick a kit (compiler) |
+| `<leader>mT` | Run tests (CTest) |
+| `<leader>mc` | Clean |
+| `<leader>ms` | Launch target settings (arguments, environment) |
+| `<leader>mx` | Stop the build |
+
+- **Presets:** with a `CMakePresets.json` or `CMakeUserPresets.json`, configure and build use the presets you pick (`<leader>mp`, `<leader>mP`), and the preset's `binaryDir` is the build folder. Without presets the build folder is `build/`, the same one the `cmake build` task in `<leader>R` uses, so both see the same build.
+- **Builds** run as overseer tasks, so their output is in the task list (`<leader>Rl`). Programs run in a terminal, where they can read input.
+- **Debugging** (`<leader>md`, `:CMakeDebug`) builds the launch target and starts it under codelldb with its arguments and environment; breakpoints and the DAP UI work as in [Debugging](Debugging).
+- **clangd** gets the build's `compile_commands.json` through a link that cmake-tools puts in the project folder (add `compile_commands.json` to your `.gitignore`).
+- Every `:CMake...` command (`:CMakeQuickRun`, `:CMakeSelectCwd`, ...) also works outside these buffers and loads the plugin. When the top `CMakeLists.txt` is not in the working directory, `:CMakeSelectCwd` points cmake-tools at it.
+
+cmake-tools.nvim's options go in `config.cmake_tools`; `language_packs.cpp.cmake = false` turns it off (the `cmake` tasks in `<leader>R` stay).
+
 ### C# and .NET {#csharp}
 
-The `csharp` pack starts roslyn_ls (Mason's `roslyn-language-server`, the server behind VS Code's C# extension), formats with CSharpier and debugs with netcoredbg (see [Debugging](Debugging#net)). `.razor` and `.cshtml` files are highlighted by the treesitter `razor` parser either way. Two options add more:
+The `csharp` pack starts roslyn_ls (Mason's `roslyn-language-server`, the server behind VS Code's C# extension), formats with CSharpier and debugs with netcoredbg (see [Debugging](Debugging#net); `debugger = "sharpdbg"` [switches to SharpDbg](Debugging#sharpdbg)). `.razor` and `.cshtml` files are highlighted by the treesitter `razor` parser either way. Two options add more:
 
 ```lua
 M.config = {
@@ -147,13 +187,13 @@ M.config = {
 
 **`razor = true`: Razor and Blazor.** [roslyn.nvim](https://github.com/seblyng/roslyn.nvim) then starts Roslyn instead of CodeArt, for `.cs`, `.razor` and `.cshtml` files ("cohosting": one server for C# and Razor). It sends the HTML parts of Razor files to the html server (Mason's `html-lsp`, installed with the pack; it needs npm), so markup gets completion and hover too. Other things it adds: `:Roslyn target` picks the solution when a folder has several, and source-generated files open. Its options go in `config.roslyn`.
 
-Razor needs a Roslyn server from 5.12.0-1.26453.19 on. When the server CodeArt starts is older (Mason's `roslyn-language-server`; `:Mason` shows the version), the first `.razor` or `.cshtml` file you open in a session shows a red error that says so and gives the command below (once per session, nothing at startup; C# files are not affected). Install the current build as a .NET tool; CodeArt then uses it instead of Mason's:
+Razor needs a Roslyn server from 5.12.0-1.26453.19 on. When the server CodeArt starts is older (Mason's `roslyn-language-server`; `:Mason` shows the version), the first `.razor` or `.cshtml` file you open in a session shows a red error that says so and gives the fix (once per session, nothing at startup; C# files are not affected). Run **`:CodeArtRazorSetup`**: it installs the current build as a .NET tool in the background (or updates it, when it is installed already), shows its progress and the result, and checks the new version against the minimum. CodeArt then uses that server instead of Mason's; restart Neovim to start it. The command is there when `csharp.razor` is on and needs the .NET SDK (`dotnet`). It runs:
 
 ```sh
 dotnet tool install -g roslyn-language-server --prerelease --source https://pkgs.dev.azure.com/azure-public/vside/_packaging/vs-impl/nuget/v3/index.json
 ```
 
-(`dotnet tool update -g ...` with the same arguments updates it.) C# files work with Mason's server either way.
+(`dotnet tool update -g ...` with the same arguments updates it; run it yourself if you prefer.) C# files work with Mason's server either way.
 
 **`easy_dotnet = true`: [easy-dotnet.nvim](https://github.com/GustavEikaas/easy-dotnet.nvim).** Adds `:Dotnet` for the things an IDE's solution explorer does: `:Dotnet run`, `watch`, `build`, `test` and `debug` with a project and launch profile picker, `:Dotnet add package` (NuGet search), `:Dotnet outdated`, `:Dotnet new` (projects and files from templates), `:Dotnet secrets`, solution and project references, and `.csproj` package completion. It needs its server, a .NET tool: `dotnet tool install -g EasyDotnet` (easy-dotnet installs it itself the first time it loads, if it is missing). It loads only when `dotnet` is on PATH. When `DOTNET_ROOT` is unset, CodeArt sets it from `dotnet --list-sdks` so easy-dotnet's server can find the SDK behind a mise or asdf shim (otherwise the server reports that no .NET SDK was found).
 
@@ -185,6 +225,63 @@ jdtls needs Java 25 or newer to run (your projects can target older Java version
 The `swift` pack uses the tools of your Swift toolchain, so install Swift first: Xcode or the Command Line Tools (`xcode-select --install`) on macOS, [swift.org](https://www.swift.org/install/) (swiftly) on Linux and Windows. sourcekit-lsp is used from PATH (through `xcrun` when only Xcode has it) and only for Swift files; C, C++ and Objective-C stay with clangd from the `cpp` pack. Formatting is `swift format`, part of the toolchain since Swift 6 (for an older Swift, set `swift = { "swift_format" }` in `config.conform.formatters_by_ft` and install swift-format). Debugging uses the toolchain's `lldb-dap`, which knows Swift types best; when the toolchain has none, codelldb from Mason.
 
 sourcekit-lsp works best in a Swift package (`Package.swift`): run `swift build` once so it can index the package and its dependencies. For an Xcode project (`.xcodeproj`), install [xcode-build-server](https://github.com/SolaWing/xcode-build-server) and run `xcode-build-server config` in the project, which writes the `buildServer.json` sourcekit-lsp reads. `<leader>R` offers `swift build`, `swift run` and `swift test` in a package, and `swift <file>` for a script.
+
+### R {#r}
+
+The `r` pack needs R on PATH ([CRAN](https://cran.r-project.org/), `brew install r`, `sudo apt install r-base r-base-dev`). Mason installs the [R languageserver](https://github.com/REditorSupport/languageserver) with your R, so completion, hover, go to definition, lintr diagnostics and styler formatting work in `.R`, `.Rmd` and Quarto files. In a project with an `air.toml` (or `.air.toml`), [air](https://github.com/posit-dev/air), Posit's fast formatter, formats on save instead. Without R the pack stays quiet: nothing starts, and `:checkhealth codeart` says what is missing.
+
+[R.nvim](https://github.com/R-nvim/R.nvim) adds the R console, on the local leader (`\` unless you set `maplocalleader`):
+
+| Keys | What they do |
+|------|--------------|
+| `\rf` | Start R in a terminal split (`\rq` quits it) |
+| `\l` / `\d` | Send the line (`\d` moves to the next one) |
+| `\ss` | Send the selection (visual mode) |
+| `\pp` / `\aa` | Send the paragraph / the whole file |
+| `\cc` | Send the R Markdown or Quarto chunk |
+| `\ro` | The object browser (data frames, lists, functions in the R session) |
+| `\rh` / `\rp` | Help for / print the object under the cursor |
+| `\kr` | Render the R Markdown or Quarto file |
+
+The first time it starts R, R.nvim builds two small helpers (rnvimserver and the nvimcom R package), which needs make and a C compiler (Rtools on Windows). R.nvim's own language server is off, so completion and diagnostics come from one server; its options go in `config.r_nvim`, and `language_packs.r.r_nvim = false` turns it off. `<leader>R` offers `Rscript <file>`, rendering an R Markdown file, and in a package (a `DESCRIPTION` file) `R CMD INSTALL .`, `R CMD build .` and `testthat::test_local()`.
+
+### Clojure and Lisps {#clojure}
+
+The `clojure` pack runs [clojure-lsp](https://clojure-lsp.io/) (Mason's `clojure-lsp`, a native program) for Clojure, ClojureScript and EDN files: completion, go to definition, references, rename and refactors as code actions, [clj-kondo](https://github.com/clj-kondo/clj-kondo) diagnostics and [cljfmt](https://github.com/weavejester/cljfmt) formatting (it reads your project's `.cljfmt.edn`). It also installs the treesitter parsers for Clojure, Common Lisp and Fennel. The aliases `lisp`, `fennel` and `fnl` select the same pack, so `languages = { "fennel" }` works.
+
+**A REPL with Conjure.** [Conjure](https://github.com/Olical/conjure) evaluates code in a running REPL and prints the result in a small log window next to your code. It only attaches to Clojure, Fennel and Common Lisp files (not to Python, Lua or R files, which it also supports). Start an nREPL in your project, and Conjure connects to it through the `.nrepl-port` file the server writes:
+
+- `<leader>R` offers `lein repl` (Leiningen projects) or `clojure nREPL` (`deps.edn` projects; it starts nREPL with [cider-nrepl](https://github.com/clojure-emacs/cider-nrepl) for Conjure's completion and documentation, no `:nrepl` alias needed in your project).
+- Keys on the local leader (`\` unless you set `maplocalleader`):
+
+| Keys | What they do |
+|------|--------------|
+| `\ee` / `\er` | Evaluate the form under the cursor / the outermost ("root") form |
+| `\eb` / `\ef` | Evaluate the buffer / a file |
+| `\E` | Evaluate the selection (visual mode) or a motion |
+| `\ew` | Evaluate the word under the cursor |
+| `\lg` / `\ls` / `\lv` | Toggle / split / vertical-split the log |
+| `\lr` | Clear the log |
+
+`K` stays the language server's hover (Conjure's own documentation lookup is off so the two do not fight). Conjure's options go in `config.conjure`, written without the `conjure#` prefix (`conjure = { ["log#hud#enabled"] = false }` is `vim.g["conjure#log#hud#enabled"]`). For Fennel it starts a `fennel` process; set `config.conjure = { ["filetype#fennel"] = "conjure.client.fennel.nfnl" }` to use [nfnl](https://github.com/Olical/nfnl) instead.
+
+**Structural editing with nvim-paredit.** [nvim-paredit](https://github.com/julienvincent/nvim-paredit) edits code as forms, with treesitter (it never rebalances parentheses on its own):
+
+| Keys | What they do |
+|------|--------------|
+| `>)` / `<)` | Slurp / barf forwards: pull the next element in or push the last one out |
+| `<(` / `>(` | Slurp / barf backwards |
+| `>e` / `<e` | Drag the element right / left |
+| `>f` / `<f` | Drag the form right / left |
+| `\o` / `\O` | Raise the form / the element (replace its parent) |
+| `\@` | Splice: remove the parentheses around the cursor |
+| `af` / `if`, `ae` / `ie` | Text objects: a form, an element |
+
+In Lisp buffers `W`, `B` and `E` move by element and `(` / `)` jump to the start and end of the enclosing form. Its options go in `config.nvim_paredit` (for example `nvim_paredit = { use_default_keys = false }`).
+
+nvim-autopairs does not pair `'` and `` ` `` in Lisp buffers, where they quote code. `<leader>R` also offers `lein run`, `lein test` and `lein uberjar`, `clojure -M <file>` for a script outside a Leiningen project, `bb <file>` for a `.bb` file, `fennel <file>` and `sbcl --script <file>`. The pack needs no program from Mason except clojure-lsp, but the REPL and the tasks need the [Clojure CLI](https://clojure.org/guides/install_clojure) or [Leiningen](https://leiningen.org/), and both need a JDK; `:checkhealth codeart` says what is missing. There is no Fennel language server in the pack (fennel-ls needs LuaRocks); Fennel gets highlighting, Conjure and paredit.
+
+`language_packs.clojure.conjure = false` and `language_packs.clojure.paredit = false` turn the two plugins off.
 
 ### Helm charts {#helm}
 

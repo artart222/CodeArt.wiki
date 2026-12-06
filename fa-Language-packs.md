@@ -31,14 +31,14 @@ Neovim را دوباره باز کنید. ابزارها و پارسرهای ن�
 | `web` | vtsls، html، cssls، jsonls، eslint | prettier ² | eslint (سرور) | js-debug (Node.js و Chrome) | Node.js / npm |
 | `go` | gopls | goimports و gofumpt | gopls | delve | Go |
 | `rust` | rust_analyzer (با rustaceanvim ⁵) | rustfmt ³ | rust-analyzer | codelldb | cargo (rustup) |
-| `cpp` | clangd | clang-format ⁴ | clangd (clang-tidy) | codelldb | Python برای clang-format |
+| `cpp` | clangd، neocmakelsp | clang-format ⁴ | clangd (clang-tidy) | codelldb | Python برای clang-format |
 | `java` | jdtls (با [nvim-jdtls و Lombok](#java)) | jdtls | jdtls | java-debug (از طریق jdtls) | Java 25 به بالا (jdtls فعلی) و Python برای اجرای jdtls |
 | `bash` | bashls | shfmt | shellcheck (از طریق bashls) | bash-debug-adapter | Node.js / npm |
 | `markdown` | marksman | – | markdownlint-cli2 | – | Node.js / npm برای lint |
 | `yaml` | yamlls، helm_ls ([چارت‌های Helm](#helm)) | yamlls | yamlls (schema) | – | Node.js / npm؛ helm برای کارهای چارت |
 | `toml` | taplo | taplo | taplo | – | – |
 | `docker` | dockerls و docker_compose_language_service | – | hadolint | – | Node.js / npm |
-| `csharp` | roslyn_ls (با [`razor`](#csharp) از راه roslyn.nvim) | csharpier | roslyn_ls | netcoredbg | .NET SDK (dotnet)؛ Node.js / npm برای markup فایل‌های Razor |
+| `csharp` | roslyn_ls (با [`razor`](#csharp) از راه roslyn.nvim) | csharpier | roslyn_ls | netcoredbg ([یا sharpdbg](fa-Debugging#sharpdbg)) | .NET SDK (dotnet)؛ Node.js / npm برای markup فایل‌های Razor |
 | `swift` | sourcekit ([sourcekit-lsp، از toolchain](#swift)) | swift format (Swift 6 به بعد) | sourcekit (کامپایلر) | lldb-dap از toolchain، وگرنه codelldb | Swift: در macOS برنامهٔ Xcode یا Command Line Tools، جاهای دیگر [swift.org](https://www.swift.org/install/) (از Mason فقط codelldb نصب می‌شود) |
 | `sql` | sqls و sqruff | sqruff ⁶ | sqruff (سرور) | – | Go برای sqls |
 | `php` | phpactor | pint یا php-cs-fixer ⁷ | phpactor | php-debug-adapter (Xdebug) | PHP؛ Node.js برای دیباگر |
@@ -52,6 +52,8 @@ Neovim را دوباره باز کنید. ابزارها و پارسرهای ن�
 | `tex` | texlab و tinymist (Typst) | latexindent (از طریق texlab) و typstyle (از طریق tinymist) | chktex (از طریق texlab) و tinymist | – | برای LaTeX: latexmk (TeX Live، MacTeX، MiKTeX) یا Tectonic؛ برای Typst چیز دیگری لازم نیست |
 | `nix` | nil_ls ⁸ | nixfmt ⁸ | nil_ls | – | Nix |
 | `elixir` | elixirls (ElixirLS) | mix format | elixirls (کامپایلر و Dialyzer) | دیباگر ElixirLS | Elixir (و Erlang/OTP) |
+| `r` | r_language_server (languageserver زبان R) | air ⁹، وگرنه styler (از راه سرور) | lintr (از راه سرور) | – | R (Mason سرور را با همین R می‌سازد)؛ make و یک کامپایلر C برای کنسول [R.nvim](#r) |
+| `clojure` | clojure_lsp ([clojure-lsp](#clojure)) | cljfmt (از راه clojure-lsp) | clj-kondo (از راه clojure-lsp) | – | Clojure CLI یا Leiningen (و یک JDK) برای REPL و کارها |
 
 1. فقط در پروژه‌هایی که فایل `stylua.toml` یا `.stylua.toml` دارند؛ جاهای دیگر lua_ls قالب‌بندی می‌کند.
 2. اگر پروژه prettier خودش را در `node_modules` داشته باشد، همان استفاده می‌شود.
@@ -61,6 +63,7 @@ Neovim را دوباره باز کنید. ابزارها و پارسرهای ن�
 6. فقط در پروژه‌هایی که فایل `.sqruff` دارند (dialect و قواعد را تعیین می‌کند). sqls به پایگاه‌دادهٔ تعریف‌شده در `config.yml` خودش وصل می‌شود؛ `:DBUI` (افزونهٔ vim-dadbod-ui) پایگاه‌داده را نشان می‌دهد و query اجرا می‌کند.
 7. در پروژه‌هایی که `pint.json` یا `vendor/bin/pint` دارند Laravel Pint، و در پروژه‌هایی که `.php-cs-fixer.php` یا `.php-cs-fixer.dist.php` دارند php-cs-fixer؛ جاهای دیگر phpactor قالب‌بندی می‌کند.
 8. nil و nixfmt از Nix نصب می‌شوند، نه از Mason (Mason برای ساختن nil به cargo و خود Nix نیاز دارد و nixfmt را فقط برای Linux x64 دارد): `nix profile install nixpkgs#nil nixpkgs#nixfmt`. هر دو از PATH استفاده می‌شوند و `:CodeArtLanguages install` برای این بسته چیزی نصب نمی‌کند.
+9. فقط در پروژه‌هایی که فایل `air.toml` یا `.air.toml` دارند؛ جاهای دیگر languageserver زبان R با styler (سبک tidyverse) قالب‌بندی می‌کند.
 
 این بسته‌ها یک adapter برای اجرای تست با neotest هم دارند: `lua`، `python`، `go`، `web`، `rust`، `cpp`، `java`، `csharp`، `php`، `ruby`، `dart`، `elixir`. صفحهٔ [اجرای تست‌ها](fa-Testing) را ببینید.
 
@@ -96,6 +99,8 @@ Neovim را دوباره باز کنید. ابزارها و پارسرهای ن�
 | `nixos` | `nix` |
 | `ex`، `exs`، `phoenix`، `heex` | `elixir` |
 | `swiftui` | `swift` |
+| `rlang`، `rstats`، `rmd`، `rmarkdown` | `r` |
+| `clj`، `cljs`، `clojurescript`، `edn`، `bb`، `babashka`، `lisp`، `commonlisp`، `fennel`، `fnl` | `clojure` |
 
 ## دستور :CodeArtLanguages
 
@@ -130,8 +135,43 @@ M.config = {
 | `web.chrome_url` | `"http://localhost:5173"` | صفحه‌ای که **Launch Chrome against localhost** باز می‌کند ([دیباگ](fa-Debugging#front-ends-in-chrome) را ببینید) |
 | `csharp.razor` | `false` | Razor و Blazor (`.razor`، `.cshtml`) از راه roslyn.nvim ([C# و .NET](#csharp) را ببینید) |
 | `csharp.easy_dotnet` | `false` | easy-dotnet.nvim و دستور `:Dotnet` آن ([C# و .NET](#csharp) را ببینید) |
+| `cpp.cmake` | `true` | cmake-tools.nvim در پروژه‌های CMake: presetها، targetها، `<leader>m` ([C، C++ و CMake](#cpp) را ببینید) |
+| `csharp.debugger` | `"netcoredbg"` | مقدار `"sharpdbg"` به جای netcoredbg با [SharpDbg](https://github.com/MattParkerDev/sharpdbg) دیباگ می‌کند ([دیباگ .NET](fa-Debugging#net) را ببینید) |
+| `csharp.netcoredbg_arm64` | `true` | Apple silicon: نسخهٔ arm64 سامسونگ از netcoredbg به جای نسخهٔ Intel در Mason ([دیباگ .NET](fa-Debugging#net) را ببینید) |
+| `r.r_nvim` | `true` | R.nvim، کنسول R ([R](#r) را ببینید) |
+| `clojure.conjure` | `true` | Conjure، کلاینت REPL برای زبان‌های Lisp ([Clojure و Lispها](#clojure) را ببینید) |
+| `clojure.paredit` | `true` | nvim-paredit، ویرایش ساختاری برای زبان‌های Lisp ([Clojure و Lispها](#clojure) را ببینید) |
 
 اگر نام گزینه‌ای را اشتباه بنویسید، مثل هر تنظیم دیگر بعد از شروع و در `:checkhealth codeart` گزارش می‌شود.
+
+### C، C++ و CMake {#cpp}
+
+بستهٔ `cpp` برای C، C++، Objective-C و CUDA سرور clangd، برای دیباگ codelldb، و در پروژه‌هایی که فایل `.clang-format` دارند clang-format را اجرا می‌کند (بقیه را clangd قالب‌بندی می‌کند). فایل‌های `CMakeLists.txt` و `*.cmake` سرور [neocmakelsp](https://github.com/neocmakelsp/neocmakelsp) (تکمیل خودکار، رفتن به تعریف، خطاها) و parser `cmake` در tree-sitter را دارند.
+
+**پروژه‌های CMake.** وقتی پوشهٔ کاری `CMakeLists.txt` دارد و `cmake` در PATH است، باز کردن یک فایل C، C++ یا CMake افزونهٔ [cmake-tools.nvim](https://github.com/Civitasv/cmake-tools.nvim) را بارگذاری می‌کند و این کلیدها را در همان بافرها اضافه می‌کند:
+
+| کلید | کار |
+|------|-----|
+| `<leader>mg` | پیکربندی (generate) |
+| `<leader>mb` | ساختن build target |
+| `<leader>mr` | اجرای launch target (در ترمینال) |
+| `<leader>md` | دیباگ launch target (با codelldb) |
+| `<leader>mt` / `<leader>ml` | انتخاب build target / launch target |
+| `<leader>mp` / `<leader>mP` | انتخاب configure preset / build preset |
+| `<leader>my` | انتخاب نوع build (Debug، Release و ...) |
+| `<leader>mk` | انتخاب kit (کامپایلر) |
+| `<leader>mT` | اجرای تست‌ها (CTest) |
+| `<leader>mc` | پاک‌سازی (clean) |
+| `<leader>ms` | تنظیمات launch target (آرگومان‌ها، متغیرهای محیطی) |
+| `<leader>mx` | توقف build |
+
+- **Presetها:** اگر `CMakePresets.json` یا `CMakeUserPresets.json` باشد، پیکربندی و ساخت با presetهایی انجام می‌شود که انتخاب می‌کنید (`<leader>mp`، `<leader>mP`) و پوشهٔ build همان `binaryDir` آن preset است. بدون preset پوشهٔ build همان `build/` است که کار `cmake build` در `<leader>R` هم استفاده می‌کند، پس هر دو یک build را می‌بینند.
+- **ساخت‌ها** به‌صورت taskهای overseer اجرا می‌شوند، پس خروجی‌شان در فهرست کارها (`<leader>Rl`) است. برنامه‌ها در ترمینال اجرا می‌شوند تا بتوانند ورودی بخوانند.
+- **دیباگ** (`<leader>md`، `:CMakeDebug`) launch target را می‌سازد و با آرگومان‌ها و متغیرهای محیطی‌اش زیر codelldb اجرا می‌کند؛ breakpointها و رابط DAP مثل صفحهٔ [دیباگ](fa-Debugging) کار می‌کنند.
+- **clangd** فایل `compile_commands.json` همان build را از طریق لینکی می‌گیرد که cmake-tools در پوشهٔ پروژه می‌گذارد (`compile_commands.json` را به `.gitignore` اضافه کنید).
+- همهٔ دستورهای `:CMake...` (`:CMakeQuickRun`، `:CMakeSelectCwd` و ...) بیرون از این بافرها هم کار می‌کنند و افزونه را بارگذاری می‌کنند. اگر `CMakeLists.txt` اصلی در پوشهٔ کاری نیست، `:CMakeSelectCwd` آن را به cmake-tools معرفی می‌کند.
+
+تنظیمات cmake-tools.nvim در `config.cmake_tools` قرار می‌گیرد؛ `language_packs.cpp.cmake = false` آن را خاموش می‌کند (کارهای `cmake` در `<leader>R` می‌مانند).
 
 ### C# و .NET {#csharp}
 
@@ -147,13 +187,13 @@ M.config = {
 
 **`razor = true`: Razor و Blazor.** در این حالت [roslyn.nvim](https://github.com/seblyng/roslyn.nvim) به جای CodeArt سرور Roslyn را برای فایل‌های `.cs`، `.razor` و `.cshtml` اجرا می‌کند (روش «cohosting»: یک سرور برای C# و Razor). بخش‌های HTML فایل‌های Razor را به سرور html می‌فرستد (`html-lsp` از Mason که همراه بسته نصب می‌شود و npm لازم دارد)، پس markup هم تکمیل خودکار و hover دارد. امکانات دیگرش: `:Roslyn target` وقتی یک پوشه چند solution دارد یکی را انتخاب می‌کند، و فایل‌های source-generated هم باز می‌شوند. گزینه‌هایش در `config.roslyn` قرار می‌گیرند.
 
-Razor به سرور Roslyn نسخهٔ 5.12.0-1.26453.19 یا تازه‌تر نیاز دارد. اگر سروری که CodeArt اجرا می‌کند (`roslyn-language-server` از Mason؛ `:Mason` نسخه را نشان می‌دهد) قدیمی‌تر باشد، اولین فایل `.razor` یا `.cshtml` که در یک نشست باز می‌کنید یک خطای قرمز با همین توضیح و دستور زیر نشان می‌دهد (در هر نشست فقط یک بار و نه در شروع برنامه؛ فایل‌های C# تحت تأثیر نیستند). نسخهٔ فعلی را به شکل یک ابزار .NET نصب کنید؛ CodeArt از آن به جای نسخهٔ Mason استفاده می‌کند:
+Razor به سرور Roslyn نسخهٔ 5.12.0-1.26453.19 یا تازه‌تر نیاز دارد. اگر سروری که CodeArt اجرا می‌کند (`roslyn-language-server` از Mason؛ `:Mason` نسخه را نشان می‌دهد) قدیمی‌تر باشد، اولین فایل `.razor` یا `.cshtml` که در یک نشست باز می‌کنید یک خطای قرمز با همین را می‌گوید و راه‌حل را نشان می‌دهد (در هر نشست فقط یک بار و نه در شروع برنامه؛ فایل‌های C# تحت تأثیر نیستند). دستور **`:CodeArtRazorSetup`** را اجرا کنید: نسخهٔ فعلی را در پس‌زمینه به شکل یک ابزار .NET نصب می‌کند (یا اگر نصب است به‌روزش می‌کند)، پیشرفت و نتیجه را نشان می‌دهد و نسخهٔ تازه را با حداقل لازم مقایسه می‌کند. CodeArt از آن سرور به جای نسخهٔ Mason استفاده می‌کند؛ برای اجرایش Neovim را دوباره باز کنید. این دستور وقتی `csharp.razor` روشن است وجود دارد و .NET SDK (`dotnet`) لازم دارد. دستوری که اجرا می‌کند:
 
 ```sh
 dotnet tool install -g roslyn-language-server --prerelease --source https://pkgs.dev.azure.com/azure-public/vside/_packaging/vs-impl/nuget/v3/index.json
 ```
 
-(با `dotnet tool update -g ...` و همین آرگومان‌ها به‌روز می‌شود.) فایل‌های C# با سرور Mason هم در هر حال کار می‌کنند.
+(با `dotnet tool update -g ...` و همین آرگومان‌ها به‌روز می‌شود؛ اگر ترجیح می‌دهید خودتان اجرایش کنید.) فایل‌های C# با سرور Mason هم در هر حال کار می‌کنند.
 
 **`easy_dotnet = true`: [easy-dotnet.nvim](https://github.com/GustavEikaas/easy-dotnet.nvim).** دستور `:Dotnet` را برای کارهای solution explorer یک IDE اضافه می‌کند: `:Dotnet run`، `watch`، `build`، `test` و `debug` با انتخاب پروژه و launch profile، `:Dotnet add package` (جستجو در NuGet)، `:Dotnet outdated`، `:Dotnet new` (پروژه و فایل از روی قالب)، `:Dotnet secrets`، ارجاع‌های solution و پروژه، و تکمیل خودکار پکیج‌ها در `.csproj`. به سرور خودش نیاز دارد که یک ابزار .NET است: `dotnet tool install -g EasyDotnet` (اگر نصب نباشد، easy-dotnet اولین بار که بارگذاری شود خودش آن را نصب می‌کند). فقط وقتی `dotnet` روی PATH باشد بارگذاری می‌شود. اگر `DOTNET_ROOT` تنظیم نشده باشد، CodeArt آن را از روی خروجی `dotnet --list-sdks` می‌گذارد تا سرور easy-dotnet بتواند SDK را پشت shimهایی مثل mise یا asdf پیدا کند (وگرنه سرور می‌گوید SDK پیدا نشد).
 
@@ -185,6 +225,63 @@ jdtls برای اجرا Java نسخهٔ 25 یا تازه‌تر می‌خواه�
 بستهٔ `swift` از ابزارهای toolchain خود Swift استفاده می‌کند، پس اول Swift را نصب کنید: در macOS برنامهٔ Xcode یا Command Line Tools (`xcode-select --install`)، در Linux و Windows از [swift.org](https://www.swift.org/install/) (swiftly). سرور sourcekit-lsp از PATH اجرا می‌شود (اگر فقط Xcode آن را داشته باشد، از راه `xcrun`) و فقط برای فایل‌های Swift؛ C، C++ و Objective-C همچنان با clangd از بستهٔ `cpp` هستند. قالب‌بندی با `swift format` است که از Swift 6 بخشی از toolchain است (برای Swift قدیمی‌تر، `swift = { "swift_format" }` را در `config.conform.formatters_by_ft` بگذارید و swift-format را نصب کنید). دیباگ با `lldb-dap` همان toolchain است که نوع‌های Swift را بهتر از همه می‌شناسد؛ اگر toolchain آن را نداشته باشد، codelldb از Mason.
 
 sourcekit-lsp در یک Swift package (`Package.swift`) بهترین کار را می‌کند: یک بار `swift build` بزنید تا package و وابستگی‌هایش را index کند. برای پروژهٔ Xcode (`.xcodeproj`) برنامهٔ [xcode-build-server](https://github.com/SolaWing/xcode-build-server) را نصب کنید و در پروژه `xcode-build-server config` را اجرا کنید تا فایل `buildServer.json` که sourcekit-lsp می‌خواند ساخته شود. `<leader>R` در یک package گزینه‌های `swift build`، `swift run` و `swift test` و برای یک اسکریپت `swift <file>` را پیشنهاد می‌دهد.
+
+### R {#r}
+
+بستهٔ `r` به R روی PATH نیاز دارد ([CRAN](https://cran.r-project.org/)، `brew install r`، `sudo apt install r-base r-base-dev`). Mason سرور [languageserver](https://github.com/REditorSupport/languageserver) را با همین R نصب می‌کند، پس تکمیل خودکار، hover، رفتن به تعریف، خطاهای lintr و قالب‌بندی با styler در فایل‌های `.R`، `.Rmd` و Quarto کار می‌کند. در پروژه‌ای که `air.toml` (یا `.air.toml`) دارد، [air](https://github.com/posit-dev/air)، قالب‌بند سریع Posit، هنگام ذخیره قالب‌بندی می‌کند. بدون R این بسته ساکت می‌ماند: چیزی اجرا نمی‌شود و `:checkhealth codeart` می‌گوید چه چیزی کم است.
+
+افزونهٔ [R.nvim](https://github.com/R-nvim/R.nvim) کنسول R را اضافه می‌کند، روی local leader (`\`، مگر این‌که `maplocalleader` را عوض کرده باشید):
+
+| کلیدها | کارشان |
+|--------|--------|
+| `\rf` | R را در یک terminal کناری اجرا می‌کند (`\rq` آن را می‌بندد) |
+| `\l` / `\d` | خط فعلی را می‌فرستد (`\d` به خط بعد هم می‌رود) |
+| `\ss` | انتخاب را می‌فرستد (در حالت visual) |
+| `\pp` / `\aa` | پاراگراف / کل فایل را می‌فرستد |
+| `\cc` | chunk فعلی R Markdown یا Quarto را می‌فرستد |
+| `\ro` | object browser (data frameها، listها و تابع‌های جلسهٔ R) |
+| `\rh` / `\rp` | راهنما / چاپ شیء زیر مکان‌نما |
+| `\kr` | فایل R Markdown یا Quarto را render می‌کند |
+
+R.nvim بار اول که R را اجرا می‌کند دو ابزار کوچک (rnvimserver و بستهٔ nvimcom در R) را می‌سازد و برای این کار make و یک کامپایلر C لازم دارد (در Windows برنامهٔ Rtools). language server خود R.nvim خاموش است تا تکمیل خودکار و خطاها فقط از یک سرور بیایند؛ تنظیمات R.nvim در `config.r_nvim` قرار می‌گیرد و `language_packs.r.r_nvim = false` آن را خاموش می‌کند. `<leader>R` گزینه‌های `Rscript <file>` و render فایل R Markdown، و در یک بستهٔ R (فایل `DESCRIPTION`) گزینه‌های `R CMD INSTALL .`، `R CMD build .` و `testthat::test_local()` را پیشنهاد می‌دهد.
+
+### Clojure و Lispها {#clojure}
+
+بستهٔ `clojure` برای فایل‌های Clojure، ClojureScript و EDN سرور [clojure-lsp](https://clojure-lsp.io/) را اجرا می‌کند (پکیج `clojure-lsp` در Mason که یک برنامهٔ native است): تکمیل، رفتن به تعریف، ارجاع‌ها، تغییر نام و refactorها به شکل code action، خطاهای [clj-kondo](https://github.com/clj-kondo/clj-kondo) و قالب‌بندی [cljfmt](https://github.com/weavejester/cljfmt) (فایل `.cljfmt.edn` پروژه را می‌خواند). پارسرهای treesitter برای Clojure، Common Lisp و Fennel هم نصب می‌شوند. نام‌های `lisp`، `fennel` و `fnl` همین بسته را انتخاب می‌کنند، پس `languages = { "fennel" }` هم کار می‌کند.
+
+**REPL با Conjure.** [Conjure](https://github.com/Olical/conjure) کد را در یک REPL در حال اجرا اجرا می‌کند و نتیجه را در یک پنجرهٔ کوچک log کنار کدتان نشان می‌دهد. فقط به فایل‌های Clojure، Fennel و Common Lisp وصل می‌شود (نه Python، Lua و R که خودش هم پشتیبانی می‌کند). در پروژه یک nREPL اجرا کنید؛ Conjure از راه فایل `.nrepl-port` که سرور می‌نویسد وصل می‌شود:
+
+- `<leader>R` دستور `lein repl` (پروژهٔ Leiningen) یا `clojure nREPL` (پروژهٔ `deps.edn`) را پیشنهاد می‌دهد. دومی nREPL را با [cider-nrepl](https://github.com/clojure-emacs/cider-nrepl) بالا می‌آورد تا تکمیل و مستندات Conjure کار کنند و لازم نیست در پروژه‌تان alias جدا بنویسید.
+- کلیدها روی local leader هستند (`\`، مگر این‌که `maplocalleader` را عوض کرده باشید):
+
+| کلیدها | کارشان |
+|--------|--------|
+| `\ee` / `\er` | فرم زیر مکان‌نما / بیرونی‌ترین فرم («root») را اجرا می‌کند |
+| `\eb` / `\ef` | بافر / یک فایل را اجرا می‌کند |
+| `\E` | انتخاب (در حالت visual) یا یک motion را اجرا می‌کند |
+| `\ew` | کلمهٔ زیر مکان‌نما را اجرا می‌کند |
+| `\lg` / `\ls` / `\lv` | log را باز و بسته / در split / در split عمودی باز می‌کند |
+| `\lr` | log را پاک می‌کند |
+
+کلید `K` همان hover سرور زبان می‌ماند (جست‌وجوی مستندات خود Conjure خاموش است تا با آن تداخل نکند). تنظیمات Conjure در `config.conjure` می‌روند، بدون پیشوند `conjure#` (`conjure = { ["log#hud#enabled"] = false }` همان `vim.g["conjure#log#hud#enabled"]` است). برای Fennel یک فرایند `fennel` اجرا می‌شود؛ برای استفاده از [nfnl](https://github.com/Olical/nfnl) بنویسید `config.conjure = { ["filetype#fennel"] = "conjure.client.fennel.nfnl" }`.
+
+**ویرایش ساختاری با nvim-paredit.** [nvim-paredit](https://github.com/julienvincent/nvim-paredit) کد را با treesitter به شکل فرم ویرایش می‌کند (خودش هرگز پرانتزها را متعادل نمی‌کند):
+
+| کلیدها | کارشان |
+|--------|--------|
+| `>)` / `<)` | slurp / barf به جلو: عنصر بعدی را داخل می‌کشد یا آخرین عنصر را بیرون می‌اندازد |
+| `<(` / `>(` | slurp / barf به عقب |
+| `>e` / `<e` | عنصر را به راست / چپ می‌کشد |
+| `>f` / `<f` | فرم را به راست / چپ می‌کشد |
+| `\o` / `\O` | فرم / عنصر را raise می‌کند (جای والدش می‌نشیند) |
+| `\@` | splice: پرانتزهای دور مکان‌نما را برمی‌دارد |
+| `af` / `if`، `ae` / `ie` | text object: یک فرم، یک عنصر |
+
+در بافرهای Lisp، کلیدهای `W`، `B` و `E` عنصر به عنصر حرکت می‌کنند و `(` / `)` به ابتدا و انتهای فرمِ دربرگیرنده می‌پرند. تنظیماتش در `config.nvim_paredit` می‌رود (مثلاً `nvim_paredit = { use_default_keys = false }`).
+
+nvim-autopairs در بافرهای Lisp برای `'` و `` ` `` جفت نمی‌سازد، چون آن‌جا برای quote کردن کد هستند. `<leader>R` این‌ها را هم پیشنهاد می‌دهد: `lein run`، `lein test` و `lein uberjar`، `clojure -M <file>` برای اسکریپت بیرون از پروژهٔ Leiningen، `bb <file>` برای فایل `.bb`، `fennel <file>` و `sbcl --script <file>`. این بسته جز clojure-lsp چیزی از Mason لازم ندارد، اما REPL و کارها به [Clojure CLI](https://clojure.org/guides/install_clojure) یا [Leiningen](https://leiningen.org/) نیاز دارند و هر دو JDK می‌خواهند؛ `:checkhealth codeart` می‌گوید چه چیزی کم است. سرور زبان Fennel در بسته نیست (fennel-ls به LuaRocks نیاز دارد)؛ Fennel هایلایت، Conjure و paredit دارد.
+
+`language_packs.clojure.conjure = false` و `language_packs.clojure.paredit = false` این دو افزونه را خاموش می‌کنند.
 
 ### چارت‌های Helm {#helm}
 

@@ -42,7 +42,7 @@ CodeArt کارهای (task) پروژهٔ شما را با [overseer.nvim](https:
 
 | بسته | از روی | کارها |
 |------|--------|-------|
-| `cpp` | `CMakeLists.txt` (بیرونی‌ترین) | `cmake build` (اول `build/` را با `compile_commands.json` برای clangd پیکربندی می‌کند)، `cmake configure`، `ctest`، `cmake clean` |
+| `cpp` | `CMakeLists.txt` (بیرونی‌ترین) | `cmake build` (اول `build/` را با `compile_commands.json` برای clangd پیکربندی می‌کند)، `cmake configure`، `ctest`، `cmake clean`. presetها و targetها: `<leader>m` ([CMake](fa-Language-packs#cpp)) |
 | `cpp` | فایل `.c` / `.cpp` بیرون از پروژهٔ CMake یا Make | `build and run <file>` (`cc` / `c++` یا gcc / clang) |
 | `csharp` | `*.sln`، `*.slnx`، `*.csproj` | `dotnet build`، `dotnet run` و `dotnet watch` (کنار یک `.csproj`؛ `watch` برنامه‌های ASP.NET و Blazor را با هر ذخیره دوباره بارگذاری می‌کند)، `dotnet test`، `dotnet clean` |
 | `java` | `pom.xml` | `mvn compile`، `mvn package`، `mvn test`، `mvn clean` (اگر پروژه `./mvnw` داشته باشد با آن) |
@@ -71,6 +71,8 @@ CodeArt کارهای (task) پروژهٔ شما را با [overseer.nvim](https:
 | `dart` | `pubspec.yaml`؛ فایل `.dart` بیرون از پروژه | `dart pub get`، `dart run`، `dart test`، `dart analyze` (اگر `pubspec.yaml` از Flutter استفاده کند نسخهٔ `flutter` آن‌ها)؛ `dart run <file>` |
 | `tex` | فایل `.tex`؛ فایل `.typ` | `latexmk -pdf <file>`، `latexmk -c` (بدون latexmk دستور `tectonic <file>`)؛ `typst compile <file>`، `typst watch <file>` (با typst CLI) |
 | `nix` | `flake.nix`؛ `default.nix`؛ فایل `.nix` | `nix build`، `nix run`، `nix flake check`، `nix flake update`؛ `nix-build` (بدون flake)؛ `nix eval <file>` |
+| `r` | `DESCRIPTION` (بستهٔ R)؛ فایل `.R`؛ فایل `.Rmd` | `R CMD INSTALL .`، `R CMD build .`، `testthat::test_local()` (با پوشهٔ `tests/testthat`)؛ `Rscript <file>`؛ `rmarkdown::render()` |
+| `clojure` | `project.clj`؛ `deps.edn`؛ فایل `.clj` / `.bb` / `.fnl` / `.lisp` | `lein run`، `lein test`، `lein repl` (یک nREPL برای Conjure)، `lein uberjar`؛ `clojure nREPL` (با cider-nrepl برای Conjure) در پروژهٔ `deps.edn`؛ `clojure -M <file>` (بیرون از پروژهٔ Leiningen)، `bb <file>`، `fennel <file>`، `sbcl --script <file>` |
 | `elixir` | فایل `.exs`، یا فایل `.ex` بیرون از پروژهٔ Mix | `elixir <file>`. پروژه‌های Mix همهٔ کارهای `mix` (`mix test`، `mix phx.server` و ...) را از overseer می‌گیرند |
 
 کاری که برای یک فایل است فایلش را به خاطر می‌سپارد: `<leader>Rr` حتی بعد از رفتن به بافر دیگر همان را دوباره اجرا می‌کند.
