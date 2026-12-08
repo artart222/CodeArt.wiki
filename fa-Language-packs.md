@@ -252,6 +252,7 @@ R.nvim بار اول که R را اجرا می‌کند دو ابزار کوچک
 **REPL با Conjure.** [Conjure](https://github.com/Olical/conjure) کد را در یک REPL در حال اجرا اجرا می‌کند و نتیجه را در یک پنجرهٔ کوچک log کنار کدتان نشان می‌دهد. فقط به فایل‌های Clojure، Fennel و Common Lisp وصل می‌شود (نه Python، Lua و R که خودش هم پشتیبانی می‌کند). در پروژه یک nREPL اجرا کنید؛ Conjure از راه فایل `.nrepl-port` که سرور می‌نویسد وصل می‌شود:
 
 - `<leader>R` دستور `lein repl` (پروژهٔ Leiningen) یا `clojure nREPL` (پروژهٔ `deps.edn`) را پیشنهاد می‌دهد. دومی nREPL را با [cider-nrepl](https://github.com/clojure-emacs/cider-nrepl) بالا می‌آورد تا تکمیل و مستندات Conjure کار کنند و لازم نیست در پروژه‌تان alias جدا بنویسید.
+- **Fennel** فقط `fennel` را روی PATH می‌خواهد: Conjure در اولین ارزیابی خودش آن را اجرا می‌کند. **Common Lisp** به یک سرور Swank روی پورت 4005 وصل می‌شود. یکی را در Lisp خود بالا بیاورید، مثلاً در `sbcl` با Quicklisp: `(ql:quickload :swank)` و بعد `(swank:create-server :port 4005 :dont-close t)`. Conjure هنگام ارزیابی وصل می‌شود و `:ConjureConnect` دوباره وصل می‌کند.
 - کلیدها روی local leader هستند (`\`، مگر این‌که `maplocalleader` را عوض کرده باشید):
 
 | کلیدها | کارشان |
@@ -280,6 +281,15 @@ R.nvim بار اول که R را اجرا می‌کند دو ابزار کوچک
 در بافرهای Lisp، کلیدهای `W`، `B` و `E` عنصر به عنصر حرکت می‌کنند و `(` / `)` به ابتدا و انتهای فرمِ دربرگیرنده می‌پرند. تنظیماتش در `config.nvim_paredit` می‌رود (مثلاً `nvim_paredit = { use_default_keys = false }`).
 
 nvim-autopairs در بافرهای Lisp برای `'` و `` ` `` جفت نمی‌سازد، چون آن‌جا برای quote کردن کد هستند. `<leader>R` این‌ها را هم پیشنهاد می‌دهد: `lein run`، `lein test` و `lein uberjar`، `clojure -M <file>` برای اسکریپت بیرون از پروژهٔ Leiningen، `bb <file>` برای فایل `.bb`، `fennel <file>` و `sbcl --script <file>`. این بسته جز clojure-lsp چیزی از Mason لازم ندارد، اما REPL و کارها به [Clojure CLI](https://clojure.org/guides/install_clojure) یا [Leiningen](https://leiningen.org/) نیاز دارند و هر دو JDK می‌خواهند؛ `:checkhealth codeart` می‌گوید چه چیزی کم است. سرور زبان Fennel در بسته نیست (fennel-ls به LuaRocks نیاز دارد)؛ Fennel هایلایت، Conjure و paredit دارد.
+
+**پوشه‌های کش.** clojure-lsp و clj-kondo کش خود را در پوشهٔ پروژه می‌نویسند: `.lsp/.cache/` و `.clj-kondo/.cache/` (به‌علاوهٔ پوشه‌هایی که clj-kondo از وابستگی‌ها به `.clj-kondo/` وارد می‌کند). کش‌ها را از git بیرون نگه دارید، ولی `.lsp/config.edn` و `.clj-kondo/config.edn` را اگر دارید نگه دارید، چون تنظیمات پروژهٔ شما هستند:
+
+```gitignore
+# clojure-lsp and clj-kondo caches
+.lsp/.cache/
+.clj-kondo/.cache/
+.clj-kondo/*/
+```
 
 `language_packs.clojure.conjure = false` و `language_packs.clojure.paredit = false` این دو افزونه را خاموش می‌کنند.
 

@@ -252,6 +252,7 @@ The `clojure` pack runs [clojure-lsp](https://clojure-lsp.io/) (Mason's `clojure
 **A REPL with Conjure.** [Conjure](https://github.com/Olical/conjure) evaluates code in a running REPL and prints the result in a small log window next to your code. It only attaches to Clojure, Fennel and Common Lisp files (not to Python, Lua or R files, which it also supports). Start an nREPL in your project, and Conjure connects to it through the `.nrepl-port` file the server writes:
 
 - `<leader>R` offers `lein repl` (Leiningen projects) or `clojure nREPL` (`deps.edn` projects; it starts nREPL with [cider-nrepl](https://github.com/clojure-emacs/cider-nrepl) for Conjure's completion and documentation, no `:nrepl` alias needed in your project).
+- **Fennel** needs only `fennel` on your PATH: Conjure starts it on the first evaluation. **Common Lisp** connects to a Swank server on port 4005. Start one in your Lisp, for example in `sbcl` with Quicklisp: `(ql:quickload :swank)` then `(swank:create-server :port 4005 :dont-close t)`. Conjure connects when you evaluate, and `:ConjureConnect` reconnects.
 - Keys on the local leader (`\` unless you set `maplocalleader`):
 
 | Keys | What they do |
@@ -280,6 +281,15 @@ The `clojure` pack runs [clojure-lsp](https://clojure-lsp.io/) (Mason's `clojure
 In Lisp buffers `W`, `B` and `E` move by element and `(` / `)` jump to the start and end of the enclosing form. Its options go in `config.nvim_paredit` (for example `nvim_paredit = { use_default_keys = false }`).
 
 nvim-autopairs does not pair `'` and `` ` `` in Lisp buffers, where they quote code. `<leader>R` also offers `lein run`, `lein test` and `lein uberjar`, `clojure -M <file>` for a script outside a Leiningen project, `bb <file>` for a `.bb` file, `fennel <file>` and `sbcl --script <file>`. The pack needs no program from Mason except clojure-lsp, but the REPL and the tasks need the [Clojure CLI](https://clojure.org/guides/install_clojure) or [Leiningen](https://leiningen.org/), and both need a JDK; `:checkhealth codeart` says what is missing. There is no Fennel language server in the pack (fennel-ls needs LuaRocks); Fennel gets highlighting, Conjure and paredit.
+
+**Cache folders.** clojure-lsp and clj-kondo write their caches into the project: `.lsp/.cache/` and `.clj-kondo/.cache/` (plus `.clj-kondo/` folders imported from your dependencies). Keep the caches out of git, but keep `.lsp/config.edn` and `.clj-kondo/config.edn` if you have them, because those are your project's settings:
+
+```gitignore
+# clojure-lsp and clj-kondo caches
+.lsp/.cache/
+.clj-kondo/.cache/
+.clj-kondo/*/
+```
 
 `language_packs.clojure.conjure = false` and `language_packs.clojure.paredit = false` turn the two plugins off.
 
