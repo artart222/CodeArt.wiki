@@ -55,6 +55,12 @@ During a merge or rebase with conflicts, `:DiffviewOpen` shows a 3-way merge vie
 
 [CodeCompanion](https://github.com/olimorris/codecompanion.nvim): a chat buffer on `<leader>aa` (in visual mode it adds the selection) and inline edits on `<leader>ai`, with the LLM you set in `config.codecompanion`, including a local model through Ollama. See [AI](AI) for choosing the LLM.
 
+## sidekick extra
+
+`config.extras.sidekick = true`
+
+[sidekick.nvim](https://github.com/folke/sidekick.nvim): GitHub Copilot next edit suggestions and a terminal for AI command-line tools, next to CodeCompanion. Off by default and separate from the AI extra. Keys and setup: [AI](AI#sidekick).
+
 ## Notebooks extra
 
 `config.extras.notebooks = true`
@@ -142,6 +148,7 @@ M.disable_plugins = {
 | editing | `flash`, `treesitter_textobjects`, `grug_far` |
 | git | `diffview` |
 | ai | `codecompanion` |
+| sidekick | `sidekick` |
 | notebooks | `jupytext`, `molten`, `quarto` |
 | minimap | `xmap` |
 | android | none (no plugins) |
